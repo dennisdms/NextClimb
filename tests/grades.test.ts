@@ -41,9 +41,10 @@ describe("gradesFor", () => {
   });
 
   it("orders YDS numerically, not lexically (5.9 before 5.10a)", () => {
-    const grades = gradesFor("sport");
-    expect(grades.indexOf("5.9")).toBeLessThan(grades.indexOf("5.10a"));
-    expect(grades.indexOf("5.10d")).toBeLessThan(grades.indexOf("5.11a"));
+    expect(gradeOrder("sport", "5.9")).toBeLessThan(gradeOrder("sport", "5.10a"));
+    expect(gradeOrder("sport", "5.10d")).toBeLessThan(
+      gradeOrder("sport", "5.11a"),
+    );
   });
 });
 

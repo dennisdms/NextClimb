@@ -1,5 +1,5 @@
 import { type Discipline, isDiscipline } from "./discipline";
-import { isValidGrade } from "./grades";
+import { type Grade, isValidGrade } from "./grades";
 
 /**
  * An Ascent is a single successful indoor climb: exactly
@@ -9,7 +9,7 @@ import { isValidGrade } from "./grades";
 export type Ascent = {
   timestamp: Date;
   discipline: Discipline;
-  grade: string;
+  grade: Grade;
 };
 
 export type ParseResult =

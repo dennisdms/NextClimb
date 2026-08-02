@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import type { Grade } from "@/domain/grades";
 import { createAscent, listAscents } from "@/repo/ascents";
 import { openDb } from "./helpers/db";
 
@@ -12,7 +13,7 @@ describe("ascents repository", () => {
       const stored = createAscent(db, {
         timestamp: new Date("2026-08-01T18:30:00Z"),
         discipline: "bouldering",
-        grade: "V4",
+        grade: "V4" as Grade,
       });
       expect(stored.id).toBeTypeOf("number");
       expect(stored.discipline).toBe("bouldering");
@@ -29,17 +30,17 @@ describe("ascents repository", () => {
       createAscent(db, {
         timestamp: new Date("2026-07-01T10:00:00Z"),
         discipline: "sport",
-        grade: "5.10a",
+        grade: "5.10a" as Grade,
       });
       createAscent(db, {
         timestamp: new Date("2026-08-01T10:00:00Z"),
         discipline: "bouldering",
-        grade: "V2",
+        grade: "V2" as Grade,
       });
       createAscent(db, {
         timestamp: new Date("2026-07-15T10:00:00Z"),
         discipline: "top-rope",
-        grade: "5.8",
+        grade: "5.8" as Grade,
       });
 
       const list = listAscents(db);
@@ -63,7 +64,7 @@ describe("ascents repository", () => {
     createAscent(first.db, {
       timestamp: new Date("2026-08-02T12:00:00Z"),
       discipline: "sport",
-      grade: "5.11b",
+      grade: "5.11b" as Grade,
     });
     first.close();
 

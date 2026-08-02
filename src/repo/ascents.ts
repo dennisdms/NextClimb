@@ -4,6 +4,7 @@ import { type AscentRow, ascents } from "@/db/schema";
 import * as schema from "@/db/schema";
 import type { Ascent } from "@/domain/ascent";
 import type { Discipline } from "@/domain/discipline";
+import type { Grade } from "@/domain/grades";
 
 /**
  * The query layer — the only place that talks to the store (ADR-0002). Every
@@ -44,8 +45,9 @@ function toStored(row: AscentRow): StoredAscent {
   return {
     id: row.id,
     timestamp: row.timestamp,
-    // The store only ever holds validated disciplines (write path guards it).
+    // The store only ever holds validated disciplines and grades (the write
+    // path guards them), so it is safe to restore their domain types here.
     discipline: row.discipline as Discipline,
-    grade: row.grade,
+    grade: row.grade as Grade,
   };
 }
