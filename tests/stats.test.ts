@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import type { Ascent } from "@/domain/ascent";
+import type { Discipline } from "@/domain/discipline";
+import type { Grade } from "@/domain/grades";
+import {
+  gradePyramid,
+  maxGradePerPeriod,
+  volumePerPeriod,
+  withinWindow,
+} from "@/domain/stats";
+
+function ascent(
+  discipline: Discipline,
+  grade: string,
+  iso: string,
+): Ascent {
+  return { discipline, grade: grade as Grade, timestamp: new Date(iso) };
+}
+
+describe("withinWindow", () => {
+  const now = new Date("2026-08-02T12:00:00");
+  const data = [
+    ascent("bouldering", "V2", "2026-08-01T10:00:00"), // 1 day ago
+    ascent("bouldering", "V3", "2026-06-01T10:00:00"), // ~62 days ago
+    ascent("bouldering", "V4", "2025-08-01T10:00:00"), // ~1 year ago
+  ];
+
+  it("keeps only ascents inside a 30-day window", () => {
+    const kept = withinWindow(data, "30d", now);
+    expect(kept.map((a) => a.grade)).toEqual(["V2"]);
+  });
+
+  it("widens with the window", () => {
+    expect(withinWindow(data, "90d", now)).toHaveLength(2);
+    expect(withinWindow(data, "all", now)).toHaveLength(3);
+  });
+});
+
+describe("gradePyramid", () => {
+  it("counts ascents per grade in scale order for one discipline", () => {
+    const data = [
+      ascent("bouldering", "V4", "2026-08-01T10:00:00"),
+      ascent("bouldering", "V2", "2026-08-01T11:00:00"),
+      ascent("bouldering", "V4", "2026-08-01T12:00:00"),
+      ascent("sport", "5.10a", "2026-08-01T13:00:00"), // different scale, ignored
+    ];
+    expect(gradePyramid(data, "bouldering")).toEqual([
+      { grade: "V2", count: 1 },
+      { grade: "V3", count: 0 }, // gap kept so the pyramid shape shows
+      { grade: "V4", count: 2 },
+    ]);
+  });
+
+  it("returns nothing for a discipline with no ascents", () => {
+    const data = [ascent("sport", "5.10a", "2026-08-01T13:00:00")];
+    expect(gradePyramid(data, "bouldering")).toEqual([]);
+  });
+});
+
+describe("maxGradePerPeriod", () => {
+  it("plots the hardest send per period using true grade order", () => {
+    const data = [
+      ascent("bouldering", "V2", "2026-08-03T10:00:00"), // wk of Aug 3
+      ascent("bouldering", "V10", "2026-08-04T10:00:00"), // wk of Aug 3 (harder)
+      ascent("bouldering", "V5", "2026-08-11T10:00:00"), // wk of Aug 10
+    ];
+    const points = maxGradePerPeriod(data, "bouldering", "week");
+    expect(points.map((p) => p.grade)).toEqual(["V10", "V5"]);
+    // V10 must beat V2 despite "V10" < "V2" lexically.
+    expect(points[0].grade).toBe("V10");
+  });
+
+  it("breaks (null) over empty periods rather than interpolating", () => {
+    const data = [
+      ascent("bouldering", "V3", "2026-06-10T10:00:00"), // June
+      ascent("bouldering", "V6", "2026-08-10T10:00:00"), // August
+    ];
+    const points = maxGradePerPeriod(data, "bouldering", "month");
+    expect(points.map((p) => p.label)).toEqual(["Jun 2026", "Jul 2026", "Aug 2026"]);
+    expect(points.map((p) => p.grade)).toEqual(["V3", null, "V6"]);
+    expect(points[1].order).toBeNull();
+  });
+
+  it("returns nothing for a discipline with no ascents", () => {
+    expect(maxGradePerPeriod([], "sport", "month")).toEqual([]);
+  });
+});
+
+describe("volumePerPeriod", () => {
+  it("counts ascents per period across the chosen disciplines", () => {
+    const data = [
+      ascent("bouldering", "V2", "2026-08-03T10:00:00"), // wk Aug 3
+      ascent("sport", "5.10a", "2026-08-04T10:00:00"), // wk Aug 3
+      ascent("bouldering", "V3", "2026-08-18T10:00:00"), // wk Aug 17
+    ];
+    const points = volumePerPeriod(data, ["bouldering", "sport"], "week");
+    expect(points.map((p) => p.count)).toEqual([2, 0, 1]); // empty middle week = 0
+  });
+
+  it("excludes disciplines not in the set", () => {
+    const data = [
+      ascent("bouldering", "V2", "2026-08-03T10:00:00"),
+      ascent("sport", "5.10a", "2026-08-04T10:00:00"),
+    ];
+    const points = volumePerPeriod(data, ["bouldering"], "week");
+    expect(points).toEqual([{ start: expect.any(Date), label: "Aug 3", count: 1 }]);
+  });
+
+  it("buckets on the same boundaries as the max-grade view", () => {
+    const data = [
+      ascent("bouldering", "V2", "2026-08-03T10:00:00"),
+      ascent("bouldering", "V4", "2026-08-17T10:00:00"),
+    ];
+    const vol = volumePerPeriod(data, ["bouldering"], "week");
+    const max = maxGradePerPeriod(data, "bouldering", "week");
+    expect(vol.map((p) => p.label)).toEqual(max.map((p) => p.label));
+  });
+
+  it("returns nothing when no ascent matches", () => {
+    expect(volumePerPeriod([], ["bouldering"], "month")).toEqual([]);
+  });
+});

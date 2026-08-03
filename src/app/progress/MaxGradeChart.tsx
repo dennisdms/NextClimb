@@ -1,0 +1,80 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { Ascent } from "@/domain/ascent";
+import { DISCIPLINES, type Discipline } from "@/domain/discipline";
+import { gradesFor } from "@/domain/grades";
+import { type Period } from "@/domain/period";
+import { maxGradePerPeriod } from "@/domain/stats";
+import { ChartFrame } from "../charts/ChartFrame";
+import { DisciplinePicker, PeriodToggle } from "../charts/controls";
+import { axisTick, chartColors, tooltipStyle } from "../charts/theme";
+
+/**
+ * Max-grade-over-time (ticket 03): the hardest send per period, per discipline —
+ * the core "improving or plateauing?" view. The plotted value is the grade's
+ * ordinal (so the axis is evenly spaced and orders correctly); the Y ticks and
+ * tooltip translate that ordinal back to the grade label. Empty periods carry a
+ * `null` ordinal and `connectNulls={false}` leaves a real gap, so the line never
+ * fakes progress across a period with no climbing.
+ */
+export function MaxGradeChart({ ascents }: { ascents: Ascent[] }) {
+  const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
+  const [period, setPeriod] = useState<Period>("month");
+
+  const scale = gradesFor(discipline);
+  const points = useMemo(
+    () => maxGradePerPeriod(ascents, discipline, period),
+    [ascents, discipline, period],
+  );
+
+  return (
+    <>
+      <div className="controls">
+        <DisciplinePicker value={discipline} onChange={setDiscipline} />
+        <PeriodToggle value={period} onChange={setPeriod} />
+      </div>
+      <ChartFrame
+        isEmpty={points.length === 0}
+        emptyMessage="No ascents in this discipline yet."
+      >
+        <LineChart data={points} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
+          <CartesianGrid stroke={chartColors.grid} vertical={false} />
+          <XAxis dataKey="label" tick={axisTick} stroke={chartColors.grid} />
+          <YAxis
+            allowDecimals={false}
+            domain={[0, scale.length - 1]}
+            tick={axisTick}
+            stroke={chartColors.grid}
+            width={52}
+            tickFormatter={(value: number) => scale[value] ?? ""}
+          />
+          <Tooltip
+            {...tooltipStyle}
+            formatter={(value) => [
+              scale[value as number] ?? "—",
+              "Hardest send",
+            ]}
+          />
+          <Line
+            type="monotone"
+            dataKey="order"
+            name="Hardest send"
+            stroke={chartColors.series}
+            strokeWidth={2}
+            dot={{ r: 3 }}
+            connectNulls={false}
+          />
+        </LineChart>
+      </ChartFrame>
+    </>
+  );
+}

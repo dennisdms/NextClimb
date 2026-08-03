@@ -15,12 +15,7 @@ export default function Home() {
   const ascents = listAscents(db);
 
   return (
-    <main className="page">
-      <header className="page-header">
-        <h1>Rockclimbing Tracker</h1>
-        <p className="subtitle">Log your ascents and watch your progress.</p>
-      </header>
-
+    <>
       <section aria-labelledby="log-heading" className="card">
         <h2 id="log-heading">Log an ascent</h2>
         <LogAscentForm />
@@ -38,7 +33,7 @@ export default function Home() {
           </ol>
         )}
       </section>
-    </main>
+    </>
   );
 }
 
