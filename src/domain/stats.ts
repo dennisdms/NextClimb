@@ -1,5 +1,5 @@
 import type { Ascent } from "./ascent";
-import type { Discipline } from "./discipline";
+import { DISCIPLINES, type Discipline } from "./discipline";
 import { type Grade, gradeOrder, gradesFor } from "./grades";
 import {
   enumeratePeriods,
@@ -145,13 +145,29 @@ export function maxGradePerPeriod(
   });
 }
 
-export type VolumePoint = { start: Date; label: string; count: number };
+/**
+ * A period's ascent counts, broken out per discipline so the volume bars can
+ * stack by discipline. Every discipline is always keyed (unselected ones stay 0),
+ * so a `<Bar>` for any discipline resolves a value on every point.
+ */
+export type VolumePoint = { start: Date; label: string } & Record<
+  Discipline,
+  number
+>;
+
+const zeroCounts = (): Record<Discipline, number> =>
+  Object.fromEntries(DISCIPLINES.map((d) => [d, 0])) as Record<
+    Discipline,
+    number
+  >;
 
 /**
- * Count of ascents per period across the chosen disciplines (ticket 04),
- * independent of grade. Buckets use the same period definition as
- * `maxGradePerPeriod`, so the two charts line up. Empty periods appear with
- * `count: 0` (a gap in the bars). Returns `[]` when nothing matches.
+ * Ascents per period, split by discipline (ticket 04), independent of grade.
+ * Only the chosen disciplines are counted; each period carries a per-discipline
+ * breakdown so the chart stacks one color band per discipline. Buckets use the
+ * same period definition as `maxGradePerPeriod`, so the two charts line up. Empty
+ * periods appear with all-zero counts (a gap in the bars). Returns `[]` when
+ * nothing matches.
  */
 export function volumePerPeriod(
   ascents: readonly Ascent[],
@@ -162,12 +178,17 @@ export function volumePerPeriod(
   const scoped = ascents.filter((a) => included.has(a.discipline));
   if (scoped.length === 0) return [];
 
-  const countByBucket = new Map<string, number>();
+  const countsByBucket = new Map<string, Record<Discipline, number>>();
   let min = scoped[0].timestamp;
   let max = scoped[0].timestamp;
   for (const ascent of scoped) {
     const key = periodKey(ascent.timestamp, period);
-    countByBucket.set(key, (countByBucket.get(key) ?? 0) + 1);
+    let counts = countsByBucket.get(key);
+    if (counts === undefined) {
+      counts = zeroCounts();
+      countsByBucket.set(key, counts);
+    }
+    counts[ascent.discipline] += 1;
     if (ascent.timestamp.getTime() < min.getTime()) min = ascent.timestamp;
     if (ascent.timestamp.getTime() > max.getTime()) max = ascent.timestamp;
   }
@@ -175,6 +196,6 @@ export function volumePerPeriod(
   return enumeratePeriods(min, max, period).map((start) => ({
     start,
     label: formatPeriod(start, period),
-    count: countByBucket.get(periodKey(start, period)) ?? 0,
+    ...(countsByBucket.get(periodKey(start, period)) ?? zeroCounts()),
   }));
 }

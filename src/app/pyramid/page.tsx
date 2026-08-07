@@ -9,12 +9,7 @@ export default function PyramidPage() {
   const ascents = listAscents(db);
 
   return (
-    <section aria-labelledby="pyramid-heading" className="card">
-      <h2 id="pyramid-heading">Grade pyramid</h2>
-      <p className="card-hint">
-        Count of ascents at each grade — a broad base of easier sends narrowing
-        toward your hardest.
-      </p>
+    <section aria-label="Grade pyramid" className="card">
       <PyramidChart ascents={ascents} />
     </section>
   );

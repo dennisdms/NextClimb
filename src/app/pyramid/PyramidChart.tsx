@@ -7,7 +7,7 @@ import { DISCIPLINES, type Discipline } from "@/domain/discipline";
 import { gradePyramid, type TimeWindow, withinWindow } from "@/domain/stats";
 import { ChartFrame } from "../charts/ChartFrame";
 import { DisciplinePicker, TimeWindowPicker } from "../charts/controls";
-import { axisTick, chartColors, tooltipStyle } from "../charts/theme";
+import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/theme";
 
 /**
  * Grade pyramid (ticket 02): how many ascents at each grade, for one discipline
@@ -26,8 +26,10 @@ export function PyramidChart({ ascents }: { ascents: Ascent[] }) {
   return (
     <>
       <div className="controls">
-        <DisciplinePicker value={discipline} onChange={setDiscipline} />
         <TimeWindowPicker value={window} onChange={setWindow} />
+        <div className="controls-row">
+          <DisciplinePicker value={discipline} onChange={setDiscipline} />
+        </div>
       </div>
       <ChartFrame
         isEmpty={bars.length === 0}
@@ -41,8 +43,9 @@ export function PyramidChart({ ascents }: { ascents: Ascent[] }) {
           <Bar
             dataKey="count"
             name="Ascents"
-            fill={chartColors.series}
+            fill={disciplineColor(discipline)}
             radius={[4, 4, 0, 0]}
+            isAnimationActive={false}
           />
         </BarChart>
       </ChartFrame>

@@ -13,38 +13,43 @@ import type { Ascent } from "@/domain/ascent";
 import { DISCIPLINES, type Discipline } from "@/domain/discipline";
 import { gradesFor } from "@/domain/grades";
 import { type Period } from "@/domain/period";
-import { maxGradePerPeriod } from "@/domain/stats";
+import { maxGradePerPeriod, type TimeWindow, withinWindow } from "@/domain/stats";
 import { ChartFrame } from "../charts/ChartFrame";
-import { DisciplinePicker, PeriodToggle } from "../charts/controls";
-import { axisTick, chartColors, tooltipStyle } from "../charts/theme";
+import { DisciplinePicker, PeriodToggle, TimeWindowPicker } from "../charts/controls";
+import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/theme";
 
 /**
  * Max-grade-over-time (ticket 03): the hardest send per period, per discipline —
  * the core "improving or plateauing?" view. The plotted value is the grade's
  * ordinal (so the axis is evenly spaced and orders correctly); the Y ticks and
  * tooltip translate that ordinal back to the grade label. Empty periods carry a
- * `null` ordinal and `connectNulls={false}` leaves a real gap, so the line never
- * fakes progress across a period with no climbing.
+ * `null` ordinal; `connectNulls` bridges those gaps so sparse logging (a send,
+ * then a few quiet periods, then another) still reads as one continuous trend
+ * line instead of collapsing into isolated dots.
  */
 export function MaxGradeChart({ ascents }: { ascents: Ascent[] }) {
   const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
+  const [window, setWindow] = useState<TimeWindow>("all");
   const [period, setPeriod] = useState<Period>("month");
 
   const scale = gradesFor(discipline);
   const points = useMemo(
-    () => maxGradePerPeriod(ascents, discipline, period),
-    [ascents, discipline, period],
+    () => maxGradePerPeriod(withinWindow(ascents, window), discipline, period),
+    [ascents, window, discipline, period],
   );
 
   return (
     <>
       <div className="controls">
-        <DisciplinePicker value={discipline} onChange={setDiscipline} />
-        <PeriodToggle value={period} onChange={setPeriod} />
+        <TimeWindowPicker value={window} onChange={setWindow} />
+        <div className="controls-row">
+          <DisciplinePicker value={discipline} onChange={setDiscipline} />
+          <PeriodToggle value={period} onChange={setPeriod} />
+        </div>
       </div>
       <ChartFrame
         isEmpty={points.length === 0}
-        emptyMessage="No ascents in this discipline yet."
+        emptyMessage="No ascents in this discipline and window yet."
       >
         <LineChart data={points} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
@@ -68,10 +73,12 @@ export function MaxGradeChart({ ascents }: { ascents: Ascent[] }) {
             type="monotone"
             dataKey="order"
             name="Hardest send"
-            stroke={chartColors.series}
-            strokeWidth={2}
-            dot={{ r: 3 }}
-            connectNulls={false}
+            stroke={disciplineColor(discipline)}
+            strokeWidth={2.5}
+            dot={{ r: 3, fill: disciplineColor(discipline), strokeWidth: 0 }}
+            activeDot={{ r: 5 }}
+            connectNulls={true}
+            isAnimationActive={false}
           />
         </LineChart>
       </ChartFrame>

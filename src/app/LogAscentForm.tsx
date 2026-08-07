@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useState, useTransition } from "react";
-import { DISCIPLINES, disciplineLabel } from "@/domain/discipline";
+import { DISCIPLINES, type Discipline, disciplineLabel } from "@/domain/discipline";
 import { gradesFor } from "@/domain/grades";
 import { logAscent } from "./actions";
 
@@ -16,9 +16,7 @@ function toLocalInputValue(date: Date): string {
 
 export function LogAscentForm() {
   // Discipline drives which grade scale is offered; keep grade in range on change.
-  const [discipline, setDiscipline] = useState<(typeof DISCIPLINES)[number]>(
-    DISCIPLINES[0],
-  );
+  const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
   const grades = gradesFor(discipline);
   const [grade, setGrade] = useState<string>(grades[0]);
 
@@ -29,14 +27,14 @@ export function LogAscentForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function onDisciplineChange(next: (typeof DISCIPLINES)[number]) {
+  function onDisciplineChange(next: Discipline) {
     setDiscipline(next);
     setGrade(gradesFor(next)[0]);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Submit the action ourselves rather than via `<form action>` so React does
-    // not auto-reset the form; the controlled selects stay authoritative and the
+    // not auto-reset the form; the controlled inputs stay authoritative and the
     // last-used discipline/grade are kept for logging several climbs in a row.
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -52,27 +50,38 @@ export function LogAscentForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="log-form">
-      <div className="field">
-        <label htmlFor="discipline">Discipline</label>
-        <select
-          id="discipline"
-          name="discipline"
-          value={discipline}
-          onChange={(e) =>
-            onDisciplineChange(e.target.value as (typeof DISCIPLINES)[number])
-          }
+    <form onSubmit={handleSubmit} className="log-form" data-discipline={discipline}>
+      <input type="hidden" name="discipline" value={discipline} />
+
+      <div className="field field-discipline">
+        <span className="field-label" id="discipline-label">
+          Discipline
+        </span>
+        <div
+          className="discipline-picker"
+          role="group"
+          aria-labelledby="discipline-label"
         >
           {DISCIPLINES.map((d) => (
-            <option key={d} value={d}>
+            <button
+              key={d}
+              type="button"
+              className="discipline-option"
+              data-discipline={d}
+              aria-pressed={d === discipline}
+              onClick={() => onDisciplineChange(d)}
+            >
+              <span className="tape-dot" aria-hidden="true" />
               {disciplineLabel(d)}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
-      <div className="field">
-        <label htmlFor="grade">Grade</label>
+      <div className="field grade-field">
+        <label className="field-label" htmlFor="grade">
+          Grade
+        </label>
         <select
           id="grade"
           name="grade"
@@ -88,7 +97,9 @@ export function LogAscentForm() {
       </div>
 
       <div className="field">
-        <label htmlFor="timestamp">When</label>
+        <label className="field-label" htmlFor="timestamp">
+          When
+        </label>
         <input
           id="timestamp"
           name="timestamp"
@@ -98,7 +109,7 @@ export function LogAscentForm() {
         />
       </div>
 
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="btn-log" disabled={pending}>
         {pending ? "Logging…" : "Log ascent"}
       </button>
 

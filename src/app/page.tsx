@@ -16,13 +16,11 @@ export default function Home() {
 
   return (
     <>
-      <section aria-labelledby="log-heading" className="card">
-        <h2 id="log-heading">Log an ascent</h2>
+      <section aria-label="Log an ascent" className="card">
         <LogAscentForm />
       </section>
 
-      <section aria-labelledby="history-heading" className="card">
-        <h2 id="history-heading">History</h2>
+      <section aria-label="History" className="card">
         {ascents.length === 0 ? (
           <p className="empty">No ascents yet — log your first one above.</p>
         ) : (
@@ -39,12 +37,15 @@ export default function Home() {
 
 function HistoryRow({ ascent }: { ascent: StoredAscent }) {
   return (
-    <li className="history-row">
-      <time dateTime={ascent.timestamp.toISOString()} className="history-when">
-        {dateFormat.format(ascent.timestamp)}
-      </time>
-      <span className="history-discipline">
-        {disciplineLabel(ascent.discipline)}
+    <li className="history-row" data-discipline={ascent.discipline}>
+      <span className="history-tape" aria-hidden="true" />
+      <span className="history-body">
+        <span className="history-discipline">
+          {disciplineLabel(ascent.discipline)}
+        </span>
+        <time dateTime={ascent.timestamp.toISOString()} className="history-when">
+          {dateFormat.format(ascent.timestamp)}
+        </time>
       </span>
       <span className="history-grade">{ascent.grade}</span>
     </li>

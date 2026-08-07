@@ -9,12 +9,7 @@ export default function ProgressPage() {
   const ascents = listAscents(db);
 
   return (
-    <section aria-labelledby="progress-heading" className="card">
-      <h2 id="progress-heading">Max grade over time</h2>
-      <p className="card-hint">
-        Your hardest send each period. A rising line is progress; a flat line is a
-        plateau.
-      </p>
+    <section aria-label="Max grade over time" className="card">
       <MaxGradeChart ascents={ascents} />
     </section>
   );

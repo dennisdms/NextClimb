@@ -34,6 +34,7 @@ function SegmentedControl<T extends string>({
             key={option}
             type="button"
             className="segment"
+            data-value={option}
             aria-pressed={option === value}
             onClick={() => onChange(option)}
           >
@@ -100,9 +101,12 @@ export function TimeWindowPicker({
 }
 
 /**
- * Include/exclude toggle for the volume view — the one chart that spans all
- * disciplines at once. At least one discipline is always left selected so the
- * chart never empties itself; the last-checked box is disabled to enforce it.
+ * Include/exclude filter for the volume view — the one chart that spans several
+ * disciplines at once. It reuses the segmented look of the single-select pickers,
+ * but each segment is an independent toggle, so any combination can be shown; the
+ * active segments wear their coded tape color, doubling as the chart's legend. At
+ * least one discipline is always left selected so the chart never empties itself —
+ * the last remaining segment is disabled to enforce it.
  */
 export function DisciplineFilter({
   selected,
@@ -125,17 +129,19 @@ export function DisciplineFilter({
   return (
     <fieldset className="control">
       <legend>Disciplines</legend>
-      <div className="checkboxes">
+      <div className="segmented" role="group">
         {DISCIPLINES.map((discipline) => (
-          <label key={discipline} className="checkbox">
-            <input
-              type="checkbox"
-              checked={isSelected(discipline)}
-              disabled={onlyOneLeft && isSelected(discipline)}
-              onChange={() => toggle(discipline)}
-            />
+          <button
+            key={discipline}
+            type="button"
+            className="segment"
+            data-value={discipline}
+            aria-pressed={isSelected(discipline)}
+            disabled={onlyOneLeft && isSelected(discipline)}
+            onClick={() => toggle(discipline)}
+          >
             {disciplineLabel(discipline)}
-          </label>
+          </button>
         ))}
       </div>
     </fieldset>

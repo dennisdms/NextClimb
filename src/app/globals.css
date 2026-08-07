@@ -1,118 +1,346 @@
+/*
+ * Dark Concrete Wall — the app's committed visual world.
+ * A matte dark climbing-gym wall: concrete-gray ground, fine seam hairlines,
+ * raised concrete panels, a neutral steel chrome accent, chalk-white type, and
+ * three muted route-tape colors that exclusively code the disciplines. See the
+ * direction contract in layout.tsx.
+ */
+
 :root {
-  --bg: #0f1115;
-  --card: #171a21;
-  --border: #262b36;
-  --text: #e7ebf0;
-  --muted: #9aa4b2;
-  --accent: #4f9dff;
-  --accent-contrast: #06121f;
-  --error: #ff6b6b;
-  --grade-bg: #1f2a1c;
-  --grade-text: #9ae86b;
+  /* Concrete wall — warm-neutral darks, never pure black. */
+  --wall: #17191a;
+  --wall-2: #1c1f20;
+  --panel: #212527;
+  --panel-hi: #282d2f;
+  --line: #33383a;
+  --line-strong: #3f4547;
+
+  /* Chalk — warm off-whites for text. */
+  --chalk: #ecede9;
+  --chalk-dim: #a3a8a7;
+  --chalk-faint: #767b7b;
+
+  /* Steel — the neutral UI-chrome accent; never a discipline color. */
+  --steel: #a4abb4;
+
+  /* Route tape — one muted, matte color per discipline. */
+  --tape-bouldering: #e4a34c;
+  --tape-sport: #57b295;
+  --tape-top-rope: #6e9bd6;
+
+  /* The active discipline's tape color; overridden per data-discipline. */
+  --tape: var(--steel);
+
+  --error: #e5786b;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 4px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+
+  --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-mono, "SFMono-Regular"), ui-monospace, "SF Mono",
+    Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f5f6f8;
-    --card: #ffffff;
-    --border: #e2e5ea;
-    --text: #1a1d23;
-    --muted: #5c6675;
-    --accent: #1f6feb;
-    --accent-contrast: #ffffff;
-    --error: #c0392b;
-    --grade-bg: #e7f6dd;
-    --grade-text: #2f7a12;
-  }
+/* Per-discipline tape color, inherited by descendants. */
+[data-discipline="bouldering"] {
+  --tape: var(--tape-bouldering);
+}
+[data-discipline="sport"] {
+  --tape: var(--tape-sport);
+}
+[data-discipline="top-rope"] {
+  --tape: var(--tape-top-rope);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  /* Chart color tokens read by charts/theme.ts (SVG resolves var() too). */
+  --accent: var(--tape);
+  --card: var(--panel);
+  --border: var(--line);
+  --text: var(--chalk);
+  --muted: var(--chalk-dim);
+  --bg: var(--wall);
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family:
-    system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100dvh;
+  background: var(--wall);
+  color: var(--chalk);
+  font-family: var(--font-sans);
+  font-size: 1rem;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Matte concrete tooth — a faint fixed grain over a soft top glow. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    115% 80% at 50% -10%,
+    rgba(198, 153, 106, 0.06),
+    transparent 55%
+  );
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .page {
-  max-width: 640px;
+  max-width: 660px;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 1.75rem 1.1rem 4rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.page-header h1 {
-  margin: 0;
-  font-size: 1.75rem;
+/* Stacks the page's cards with the same rhythm as the shell. */
+.page-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.subtitle {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
+/* ---- Header ---- */
+.page-header {
+  display: flex;
+  flex-direction: column;
 }
 
+/* Keeps the app name in the document outline and for screen readers without
+   spending header space on a wordmark the single user already knows. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Nav: route-tape tabs ---- */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  background: var(--wall-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.nav-link {
+  flex: 1 1 auto;
+  text-align: center;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm);
+  color: var(--chalk-dim);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+.nav-link:hover {
+  color: var(--chalk);
+  background: var(--panel);
+}
+/* Selected tab: a carved, raised concrete panel. Depth does the work — it steps
+   to the top of the concrete ramp (panel-hi) with a stronger seam, a faint chalk
+   top-light edge, and a soft ambient drop so it reads as physically lifted out
+   of the tray. No steel strip; separation is tonal, per the Tonal-First Rule. */
+.nav-link[aria-current="page"] {
+  background: var(--panel-hi);
+  border-color: var(--line-strong);
+  color: var(--chalk);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 237, 233, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Card: a route-card panel ---- */
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.25rem;
+  box-shadow: var(--shadow);
 }
 
-.card h2 {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
-}
-
+/* ---- Log form ---- */
 .log-form {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  align-items: flex-end;
+  /* Align field tops so the grade select and the "when" input line up. */
+  align-items: flex-start;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  flex: 1 1 140px;
+  gap: 0.4rem;
+  flex: 1 1 150px;
+  min-width: 0;
 }
 
-.field label {
-  font-size: 0.8rem;
-  color: var(--muted);
+.field-label,
+.control legend {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+}
+
+/* The discipline picker takes its own full-width row above grade/when. */
+.field-discipline {
+  flex: 1 1 100%;
+}
+
+/* Discipline picker — three coded tape options. */
+.discipline-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.discipline-option {
+  --opt-tape: var(--steel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--wall-2);
+  color: var(--chalk-dim);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.discipline-option[data-discipline="bouldering"] {
+  --opt-tape: var(--tape-bouldering);
+}
+.discipline-option[data-discipline="sport"] {
+  --opt-tape: var(--tape-sport);
+}
+.discipline-option[data-discipline="top-rope"] {
+  --opt-tape: var(--tape-top-rope);
+}
+.discipline-option .tape-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--opt-tape);
+  flex: none;
+  transition: box-shadow 0.15s ease;
+}
+.discipline-option:hover {
+  color: var(--chalk);
+  border-color: var(--line-strong);
+}
+.discipline-option[aria-pressed="true"] {
+  color: var(--chalk);
+  border-color: color-mix(in srgb, var(--opt-tape) 55%, transparent);
+  background: color-mix(in srgb, var(--opt-tape) 15%, var(--panel));
+}
+.discipline-option[aria-pressed="true"] .tape-dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--opt-tape) 28%, transparent);
 }
 
 select,
 input[type="datetime-local"] {
-  padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
+  width: 100%;
+  /* Pin an explicit height so the <select> and the taller native datetime
+     control render at exactly the same size. */
+  height: 2.75rem;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--wall-2);
+  color: var(--chalk);
   font: inherit;
+  font-size: 0.95rem;
+}
+select {
+  font-variant-numeric: tabular-nums;
+}
+input[type="datetime-local"] {
+  color-scheme: dark;
+}
+select:hover,
+input[type="datetime-local"]:hover {
+  border-color: var(--line-strong);
 }
 
-button[type="submit"] {
-  padding: 0.55rem 1.1rem;
+.grade-field {
+  flex: 1 1 150px;
+}
+
+/* Primary action — wears the active discipline's tape color. */
+.btn-log {
+  flex: 1 1 100%;
+  padding: 0.8rem 1.2rem;
   border: none;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--accent-contrast);
+  border-radius: var(--radius-sm);
+  background: var(--tape);
+  color: #16181a;
   font: inherit;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    transform 0.05s ease;
 }
-
-button[type="submit"]:disabled {
-  opacity: 0.6;
+.btn-log:hover {
+  filter: brightness(1.06);
+}
+.btn-log:active {
+  transform: translateY(1px);
+}
+.btn-log:disabled {
+  opacity: 0.55;
   cursor: progress;
+  filter: none;
 }
 
 .form-error {
@@ -120,11 +348,26 @@ button[type="submit"]:disabled {
   margin: 0;
   color: var(--error);
   font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.form-error::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--error);
+  flex: none;
 }
 
+/* ---- History ---- */
 .empty {
-  color: var(--muted);
+  color: var(--chalk-dim);
   margin: 0;
+  padding: 1.5rem 0;
+  text-align: center;
+  font-size: 0.95rem;
 }
 
 .history {
@@ -136,82 +379,77 @@ button[type="submit"]:disabled {
 }
 
 .history-row {
+  /* --tape is set per-row by [data-discipline]; :root's --steel is the fallback. */
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 0.75rem;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--border);
+  gap: 0.85rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
 }
-
 .history-row:first-child {
   border-top: none;
+  padding-top: 0.2rem;
+}
+.history-row:last-child {
+  padding-bottom: 0.2rem;
 }
 
-.history-when {
-  color: var(--muted);
-  font-size: 0.9rem;
+/* A short strip of route tape marking the discipline. */
+.history-tape {
+  width: 4px;
+  align-self: stretch;
+  min-height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--tape);
 }
 
+.history-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
 .history-discipline {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--chalk);
 }
-
-.history-grade {
-  font-weight: 700;
-  background: var(--grade-bg);
-  color: var(--grade-text);
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+.history-when {
+  font-family: var(--font-mono);
+  color: var(--chalk-dim);
+  font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* App shell: header hosts the nav; main stacks the page's cards. */
-.page-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.history-grade {
+  justify-self: end;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--tape);
+  background: color-mix(in srgb, var(--tape) 14%, var(--wall-2));
+  border: 1px solid color-mix(in srgb, var(--tape) 30%, transparent);
+  padding: 0.28rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: center;
 }
 
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 1rem;
-}
-
-.nav-link {
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
-.nav-link:hover {
-  color: var(--text);
-}
-
-.nav-link[aria-current="page"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
-}
-
-.card-hint {
-  margin: -0.5rem 0 1rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-/* Chart filter controls. */
+/* ---- Chart filter controls ---- */
+/* Window sits on its own row above, then Discipline (and Bucket by, where the
+   view has one) share the row beneath it. */
 .controls {
   display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.controls-row {
+  display: flex;
   flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  margin-bottom: 1rem;
+  gap: 1rem 1.4rem;
 }
 
 .control {
@@ -219,68 +457,109 @@ button[type="submit"]:disabled {
   margin: 0;
   padding: 0;
   min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  /* Hug the segmented control to its buttons instead of stretching the tray
+     across the column — no dead space to the right of the last option. */
+  align-items: flex-start;
+  gap: 0.45rem;
 }
-
 .control legend {
   padding: 0;
-  margin-bottom: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--muted);
+  float: left;
 }
 
 .segmented {
   display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
+  background: var(--wall-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem;
+  gap: 0.15rem;
 }
 
 .segment {
   padding: 0.4rem 0.75rem;
   border: none;
-  border-left: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--chalk-dim);
   font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.segment:first-child {
-  border-left: none;
-}
-
-.segment[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
-}
-
-.checkboxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
   font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
-
-.checkbox input:disabled {
+.segment:hover {
+  color: var(--chalk);
+}
+.segment[aria-pressed="true"] {
+  background: var(--panel-hi);
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+/* Discipline segments carry their coded tape color when active. */
+.segment[data-value="bouldering"][aria-pressed="true"] {
+  color: var(--tape-bouldering);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--tape-bouldering) 45%, transparent);
+}
+.segment[data-value="sport"][aria-pressed="true"] {
+  color: var(--tape-sport);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--tape-sport) 45%, transparent);
+}
+.segment[data-value="top-rope"][aria-pressed="true"] {
+  color: var(--tape-top-rope);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--tape-top-rope) 45%, transparent);
+}
+/* The last remaining volume filter can't be turned off — it stays coded and
+   pressed, but signals that it's locked. */
+.segment:disabled {
   cursor: not-allowed;
 }
 
-/* Chart wrapper. */
+/* ---- Chart frame ---- */
 .chart-frame {
   width: 100%;
 }
-
 .chart-empty {
   margin: 0;
-  padding: 2rem 0;
+  padding: 2.5rem 0;
   text-align: center;
-  color: var(--muted);
+  color: var(--chalk-dim);
+}
+
+/* ---- Focus ---- */
+:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+.discipline-option:focus-visible,
+.segment:focus-visible {
+  outline-offset: -1px;
+}
+
+@media (min-width: 560px) {
+  .page {
+    padding-top: 2.25rem;
+  }
+  /* Shrink the tray to its tabs so it no longer stretches to the column's
+     right edge; on phones the tabs still fill the tray full-width. */
+  .nav {
+    align-self: flex-start;
+  }
+  .nav-link {
+    flex: 0 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

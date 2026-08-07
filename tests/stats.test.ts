@@ -87,14 +87,15 @@ describe("maxGradePerPeriod", () => {
 });
 
 describe("volumePerPeriod", () => {
-  it("counts ascents per period across the chosen disciplines", () => {
+  it("splits ascents per period by discipline", () => {
     const data = [
       ascent("bouldering", "V2", "2026-08-03T10:00:00"), // wk Aug 3
       ascent("sport", "5.10a", "2026-08-04T10:00:00"), // wk Aug 3
       ascent("bouldering", "V3", "2026-08-18T10:00:00"), // wk Aug 17
     ];
     const points = volumePerPeriod(data, ["bouldering", "sport"], "week");
-    expect(points.map((p) => p.count)).toEqual([2, 0, 1]); // empty middle week = 0
+    expect(points.map((p) => p.bouldering)).toEqual([1, 0, 1]);
+    expect(points.map((p) => p.sport)).toEqual([1, 0, 0]); // empty middle week = 0
   });
 
   it("excludes disciplines not in the set", () => {
@@ -103,7 +104,10 @@ describe("volumePerPeriod", () => {
       ascent("sport", "5.10a", "2026-08-04T10:00:00"),
     ];
     const points = volumePerPeriod(data, ["bouldering"], "week");
-    expect(points).toEqual([{ start: expect.any(Date), label: "Aug 3", count: 1 }]);
+    expect(points).toEqual([
+      // Every discipline is keyed; the excluded sport ascent leaves sport at 0.
+      { start: expect.any(Date), label: "Aug 3", bouldering: 1, sport: 0, "top-rope": 0 },
+    ]);
   });
 
   it("buckets on the same boundaries as the max-grade view", () => {
