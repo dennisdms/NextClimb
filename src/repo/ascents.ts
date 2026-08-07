@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { type AscentRow, ascents } from "@/db/schema";
 import * as schema from "@/db/schema";
@@ -29,6 +29,11 @@ export function createAscent(db: Db, input: Ascent): StoredAscent {
     .returning()
     .get();
   return toStored(row);
+}
+
+/** Permanently remove a stored ascent by id. */
+export function deleteAscent(db: Db, id: number): void {
+  db.delete(ascents).where(eq(ascents.id, id)).run();
 }
 
 /** All ascents, newest first (ties broken by insertion order). */
