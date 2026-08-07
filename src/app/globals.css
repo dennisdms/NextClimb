@@ -272,6 +272,15 @@ body::after {
   flex: none;
   transition: box-shadow 0.15s ease;
 }
+.discipline-option-label {
+  /* Keep the label on one line — letting it wrap stretches every option in
+     the row (grid rows stretch to the tallest cell). Ellipsis is a safety
+     net only; the narrow-viewport rule below is sized to avoid it. */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .discipline-option:hover {
   color: var(--chalk);
   border-color: var(--line-strong);
@@ -288,6 +297,10 @@ body::after {
 select,
 input[type="datetime-local"] {
   width: 100%;
+  /* Let the flex item (and this control's own intrinsic content width)
+     shrink below its natural min-content size instead of overflowing
+     the card on narrow/mobile viewports. */
+  min-width: 0;
   /* Pin an explicit height so the <select> and the taller native datetime
      control render at exactly the same size. */
   height: 2.75rem;

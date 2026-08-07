@@ -5,6 +5,15 @@ import { DISCIPLINES, type Discipline, disciplineLabel } from "@/domain/discipli
 import { gradesFor } from "@/domain/grades";
 import { logAscent } from "./actions";
 
+// "Top-rope" wraps to two lines in the narrow 3-up mobile picker, stretching
+// every option (grid rows stretch to the tallest cell). Abbreviate just the
+// picker's visible text; the full name stays the button's accessible name.
+const DISCIPLINE_OPTION_TEXT: Record<Discipline, string> = {
+  bouldering: "Bouldering",
+  sport: "Sport",
+  "top-rope": "TR",
+};
+
 /** Format a Date as the local value a <input type="datetime-local"> expects. */
 function toLocalInputValue(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -69,10 +78,13 @@ export function LogAscentForm() {
               className="discipline-option"
               data-discipline={d}
               aria-pressed={d === discipline}
+              aria-label={disciplineLabel(d)}
               onClick={() => onDisciplineChange(d)}
             >
               <span className="tape-dot" aria-hidden="true" />
-              {disciplineLabel(d)}
+              <span className="discipline-option-label" aria-hidden="true">
+                {DISCIPLINE_OPTION_TEXT[d]}
+              </span>
             </button>
           ))}
         </div>
