@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-03T00:00:00.000Z",
+  "title": "Design System: Rockclimbing Tracker",
+  "extensions": {
+    "colorMeta": {
+      "wall": { "role": "neutral", "displayName": "Concrete Wall", "canonical": "#17191a", "tonalRamp": ["#0d0e0f", "#131516", "#17191a", "#212527", "#2c3134", "#3f4547", "#6b7275", "#c9cdcd"] },
+      "panel": { "role": "neutral", "displayName": "Concrete Panel", "canonical": "#212527", "tonalRamp": ["#0d0e0f", "#151719", "#1c1f20", "#212527", "#282d2f", "#3a4043", "#6b7275", "#c9cdcd"] },
+      "chalk": { "role": "neutral", "displayName": "Chalk", "canonical": "#ecede9", "tonalRamp": ["#2a2b28", "#42433f", "#5c5e59", "#767b7b", "#a3a8a7", "#c9cbc7", "#ecede9", "#f7f8f5"] },
+      "steel": { "role": "secondary", "displayName": "Steel", "canonical": "#a4abb4", "tonalRamp": ["#1c2024", "#2b3138", "#3d454e", "#525b65", "#6c7783", "#8a939d", "#a4abb4", "#c8cdd2"] },
+      "tape-bouldering": { "role": "primary", "displayName": "Route-Tape Amber", "canonical": "#e4a34c", "tonalRamp": ["#3a2708", "#5c3e10", "#835a1c", "#ab762b", "#cd8e3a", "#e4a34c", "#eec07f", "#f6ddb8"] },
+      "tape-sport": { "role": "primary", "displayName": "Route-Tape Teal", "canonical": "#57b295", "tonalRamp": ["#0e2c24", "#154034", "#1e5646", "#2b7360", "#3d927a", "#57b295", "#8bcbb8", "#c0e3d8"] },
+      "tape-top-rope": { "role": "primary", "displayName": "Route-Tape Slate", "canonical": "#6e9bd6", "tonalRamp": ["#132338", "#1d3450", "#284a6c", "#37628b", "#527fb0", "#6e9bd6", "#9cbce4", "#cadcf2"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The app title only." },
+      "headline": { "displayName": "Headline", "purpose": "Card and section headings." },
+      "body": { "displayName": "Body", "purpose": "Prose, hints, and control text." },
+      "label": { "displayName": "Label / Mono", "purpose": "Uppercase field labels, timestamps, and scale tags — the route-tape label printer." }
+    },
+    "shadows": [
+      { "name": "panel-lift", "value": "0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6)", "purpose": "Soft ambient elevation on cards and the brand mark. Never a colored glow." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "ease", "purpose": "0.15s color/background transitions on controls." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The 'Log ascent' action; wears the active discipline's tape color.",
+      "html": "<button class=\"ds-btn-primary\">Log ascent</button>",
+      "css": ".ds-btn-primary { width: 100%; background: var(--tape-bouldering, #e4a34c); color: #16181a; font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 1rem; padding: 0.8rem 1.2rem; border: none; border-radius: 8px; cursor: pointer; transition: filter 0.15s ease, transform 0.05s ease; } .ds-btn-primary:hover { filter: brightness(1.06); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:disabled { opacity: 0.55; cursor: progress; }"
+    },
+    {
+      "name": "Discipline Option",
+      "kind": "custom",
+      "refersTo": "discipline-option",
+      "description": "One coded option in the three-way discipline picker; tape dot + label.",
+      "html": "<button class=\"ds-discipline\" aria-pressed=\"true\"><span class=\"ds-tape-dot\"></span>Bouldering</button>",
+      "css": ".ds-discipline { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 0.5rem; border-radius: 8px; border: 1px solid #33383a; background: #1c1f20; color: #a3a8a7; font-family: Archivo, system-ui, sans-serif; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; } .ds-tape-dot { width: 10px; height: 10px; border-radius: 3px; background: #e4a34c; } .ds-discipline[aria-pressed=\"true\"] { color: #ecede9; border-color: color-mix(in srgb, #e4a34c 55%, transparent); background: color-mix(in srgb, #e4a34c 15%, #212527); } .ds-discipline[aria-pressed=\"true\"] .ds-tape-dot { box-shadow: 0 0 0 3px color-mix(in srgb, #e4a34c 28%, transparent); }"
+    },
+    {
+      "name": "Grade Badge",
+      "kind": "chip",
+      "refersTo": "chip-grade",
+      "description": "A grade in its discipline's tape color, tabular figures.",
+      "html": "<span class=\"ds-grade\">V7</span>",
+      "css": ".ds-grade { font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 0.95rem; color: #e4a34c; background: color-mix(in srgb, #e4a34c 14%, #1c1f20); border: 1px solid color-mix(in srgb, #e4a34c 30%, transparent); padding: 0.28rem 0.6rem; border-radius: 8px; font-variant-numeric: tabular-nums; text-align: center; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A raised concrete panel holding one section.",
+      "html": "<section class=\"ds-card\"><h2>Log an ascent</h2></section>",
+      "css": ".ds-card { background: #212527; border: 1px solid #33383a; border-radius: 12px; padding: 1.35rem 1.25rem; box-shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6); } .ds-card h2 { margin: 0 0 1.1rem; font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; color: #ecede9; }"
+    },
+    {
+      "name": "Select / Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed concrete field with a steel focus ring.",
+      "html": "<select class=\"ds-input\"><option>V0</option></select>",
+      "css": ".ds-input { padding: 0.6rem 0.7rem; border-radius: 8px; border: 1px solid #33383a; background: #1c1f20; color: #ecede9; font-family: Archivo, system-ui, sans-serif; font-size: 0.95rem; } .ds-input:hover { border-color: #3f4547; } .ds-input:focus-visible { outline: 2px solid #a4abb4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Nav Tab",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "A pill tab in the concrete nav tray; active carries a steel underline.",
+      "html": "<a class=\"ds-nav-link ds-nav-active\">Log</a>",
+      "css": ".ds-nav-link { padding: 0.5rem 0.8rem; border-radius: 8px; color: #a3a8a7; text-decoration: none; font-family: Archivo, system-ui, sans-serif; font-weight: 600; font-size: 0.9rem; border: 1px solid transparent; transition: background 0.15s ease, color 0.15s ease; } .ds-nav-link:hover { color: #ecede9; background: #212527; } .ds-nav-active { background: #212527; border-color: #3f4547; color: #ecede9; box-shadow: inset 0 -2px 0 #a4abb4; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark Gym Wall",
+    "overview": "The interface is the matte concrete wall a climber stands at, phone in one chalky hand, tapping in the grade they just topped. Everything is quiet and industrial: a warm-neutral dark-gray ground with a faint concrete tooth, raised panels like bolted-on volumes, a neutral steel accent for the few UI-chrome touches, chalk-white type, and — the one place color lives — a disciplined route-tape system that codes each discipline. Nothing glows; the calm is the point. It is deliberately neither the near-black neon 'fitness performance' look nor the generic white-card 'calm SaaS' tracker; it commits to the literal material of the sport.",
+    "keyCharacteristics": [
+      "Matte dark concrete ground; raised, hairline-bordered panels for surfaces.",
+      "One coded route-tape color per discipline — the only saturated color present.",
+      "Chalk-white Archivo signage type; monospace reserved for labels and data.",
+      "Big, forgiving tap targets — built for one hand at the wall.",
+      "Committed dark; no light theme."
+    ],
+    "rules": [
+      { "name": "The Tape Code Rule", "body": "The three tape colors mean disciplines — amber Bouldering, teal Sport, slate Top-rope — and nothing else. Never use a tape color decoratively.", "section": "colors" },
+      { "name": "The Matte Rule", "body": "No glow, no neon, no colored halos. Accents are muted and matte; emphasis comes from meaning and weight, not luminance.", "section": "colors" },
+      { "name": "The Mono-for-Data Rule", "body": "Monospace is only for labels, timestamps, and scale tags — the route-tape label printer. Never for prose or as a 'technical' costume.", "section": "typography" },
+      { "name": "The Tonal-First Rule", "body": "Separation comes from the concrete ramp and hairlines before shadow. Reach for a lighter surface tone before a heavier shadow.", "section": "elevation" },
+      { "name": "The Coded Action Rule", "body": "The primary button and selected discipline states wear the active discipline's tape color, confirming which discipline you're logging in the color itself.", "section": "components" }
+    ],
+    "dos": [
+      "Do code every discipline with its fixed tape color (amber / teal / slate) consistently across dots, badges, tape strips, buttons, and chart series.",
+      "Do keep grades and numbers crisp, high-contrast, and tabular — legible in a bright gym at arm's length.",
+      "Do make the primary action wear the active discipline's tape color.",
+      "Do reserve monospace for labels, timestamps, and scale tags.",
+      "Do keep tap targets large and the log form the front door."
+    ],
+    "donts": [
+      "Don't introduce neon, glowing, or high-luminance accents; stay matte.",
+      "Don't use a tape color for anything other than its discipline.",
+      "Don't add a light theme — the dark concrete world is committed.",
+      "Don't put an eyebrow/kicker label above a heading.",
+      "Don't set prose in monospace or use it as a 'technical' costume."
+    ]
+  }
+}
