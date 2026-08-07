@@ -393,18 +393,37 @@ input[type="datetime-local"]:hover {
 
 .history-row {
   /* --tape is set per-row by [data-discipline]; :root's --steel is the fallback. */
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  border-top: 1px solid var(--line);
+}
+.history-row:first-child {
+  border-top: none;
+}
+
+/* The row's real content. Static on mouse/trackpad; on a touch swipe this
+   slides left over --swipe-reveal of travel, uncovering .history-swipe-delete
+   beneath it. Needs its own opaque background so it fully hides that button
+   until swiped. */
+.history-row-surface {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 0.85rem;
   padding: 0.8rem 0;
-  border-top: 1px solid var(--line);
+  background: var(--panel);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.history-row:first-child {
-  border-top: none;
+.history-row-surface.is-dragging {
+  transition: none;
+}
+.history-row:first-child .history-row-surface {
   padding-top: 0.2rem;
 }
-.history-row:last-child {
+.history-row:last-child .history-row-surface {
   padding-bottom: 0.2rem;
 }
 
@@ -482,8 +501,55 @@ input[type="datetime-local"]:hover {
   opacity: 0.5;
 }
 
+/* The swipe-revealed delete action. Sits behind .history-row-surface, at the
+   row's trailing edge; hidden on mouse/trackpad, where the inline "Remove"
+   link above is the affordance instead. */
+.history-swipe-delete {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--error);
+  color: #16181a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.history-swipe-delete:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.history-swipe-delete:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .history-delete {
+    display: none;
+  }
+  .history-swipe-delete {
+    display: flex;
+  }
+}
+
 .history-row-deleted {
+  display: grid;
   grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0;
+}
+.history-row:first-child.history-row-deleted {
+  padding-top: 0.2rem;
+}
+.history-row:last-child.history-row-deleted {
+  padding-bottom: 0.2rem;
 }
 .history-deleted-msg {
   display: flex;

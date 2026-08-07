@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { disciplineLabel } from "@/domain/discipline";
 import type { StoredAscent } from "@/repo/ascents";
 import { deleteAscent, logAscent } from "./actions";
@@ -12,6 +18,10 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 // How long a deleted row offers "Undo" before it's gone for good.
 const UNDO_WINDOW_MS = 5000;
+
+// How far a touch swipe reveals the delete action, in pixels. Also used as
+// the open/close threshold (past halfway snaps open, short of it snaps shut).
+const SWIPE_REVEAL_PX = 88;
 
 /**
  * Renders the history list and owns delete/undo. Deleting is not a soft
@@ -31,6 +41,9 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
   const [busyIds, setBusyIds] = useState<Set<number>>(new Set());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [focusTargetId, setFocusTargetId] = useState<number | null>(null);
+  // The row whose touch swipe is currently revealed. Only one row is open
+  // at a time — opening another closes this one.
+  const [openSwipeId, setOpenSwipeId] = useState<number | null>(null);
   const [, startTransition] = useTransition();
 
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
@@ -76,6 +89,7 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
           setErrorMessage(result.error);
           return;
         }
+        setOpenSwipeId((prev) => (prev === ascent.id ? null : prev));
         setPendingDeletes((prev) => new Map(prev).set(ascent.id, ascent));
         setFocusTargetId(ascent.id);
         const timer = setTimeout(() => {
@@ -175,38 +189,180 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
                 </span>
               </li>
             ) : (
-              <li
+              <HistoryRow
                 key={ascent.id}
-                className="history-row"
-                data-discipline={ascent.discipline}
-              >
-                <span className="history-tape" aria-hidden="true" />
-                <span className="history-body">
-                  <span className="history-discipline">
-                    {disciplineLabel(ascent.discipline)}
-                  </span>
-                  <time
-                    dateTime={ascent.timestamp.toISOString()}
-                    className="history-when"
-                  >
-                    {dateFormat.format(ascent.timestamp)}
-                  </time>
-                </span>
-                <span className="history-grade">{ascent.grade}</span>
-                <button
-                  type="button"
-                  className="history-delete"
-                  aria-label={`Remove ${disciplineLabel(ascent.discipline)} ascent from ${dateFormat.format(ascent.timestamp)}`}
-                  disabled={busyIds.has(ascent.id)}
-                  onClick={() => handleDelete(ascent)}
-                >
-                  {busyIds.has(ascent.id) ? "Removing…" : "Remove"}
-                </button>
-              </li>
+                ascent={ascent}
+                busy={busyIds.has(ascent.id)}
+                isOpen={openSwipeId === ascent.id}
+                onOpenChange={(open) =>
+                  setOpenSwipeId(open ? ascent.id : null)
+                }
+                onDelete={handleDelete}
+              />
             ),
           )}
         </ol>
       )}
     </>
+  );
+}
+
+/**
+ * A single history row. On mouse/trackpad it behaves exactly as before (an
+ * inline "Remove" link, shown via CSS on `hover: hover` devices). On touch
+ * it hides that link and instead lets the row be swiped left to reveal a
+ * "Remove" action underneath — the same `onDelete` the link calls, just a
+ * different affordance for a touch-only surface. Swiping right, tapping
+ * elsewhere, or leaving the revealed action un-swiped closes it again
+ * without deleting anything.
+ */
+function HistoryRow({
+  ascent,
+  busy,
+  isOpen,
+  onOpenChange,
+  onDelete,
+}: {
+  ascent: StoredAscent;
+  busy: boolean;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDelete: (ascent: StoredAscent) => void;
+}) {
+  const rowRef = useRef<HTMLLIElement>(null);
+  const drag = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    base: number;
+    offset: number;
+    axis: "none" | "x" | "y";
+  } | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    setOffset(isOpen ? -SWIPE_REVEAL_PX : 0);
+  }, [isOpen]);
+
+  // Tapping anywhere outside a revealed row closes it without deleting —
+  // the native "swipe list" convention.
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleOutside(event: PointerEvent) {
+      if (rowRef.current && !rowRef.current.contains(event.target as Node)) {
+        onOpenChange(false);
+      }
+    }
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [isOpen, onOpenChange]);
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLLIElement>) {
+    if (event.pointerType !== "touch" || busy) return;
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      base: isOpen ? -SWIPE_REVEAL_PX : 0,
+      offset: isOpen ? -SWIPE_REVEAL_PX : 0,
+      axis: "none",
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLLIElement>) {
+    const state = drag.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+    if (state.axis === "none") {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy)) {
+        // A vertical drag: hand the gesture back to the page and let it scroll.
+        drag.current = null;
+        return;
+      }
+      state.axis = "x";
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Some browsers won't grant capture for a pointer they consider
+        // inactive; the drag still tracks fine as long as the finger stays
+        // within the row.
+      }
+      setDragging(true);
+    }
+    event.preventDefault();
+    state.offset = Math.min(0, Math.max(-SWIPE_REVEAL_PX, state.base + dx));
+    setOffset(state.offset);
+  }
+
+  function endDrag(event: ReactPointerEvent<HTMLLIElement>) {
+    const state = drag.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setDragging(false);
+    if (state.axis !== "x") return;
+    const open = state.offset <= -SWIPE_REVEAL_PX / 2;
+    setOffset(open ? -SWIPE_REVEAL_PX : 0);
+    onOpenChange(open);
+  }
+
+  const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent from ${dateFormat.format(ascent.timestamp)}`;
+
+  return (
+    <li
+      ref={rowRef}
+      className="history-row"
+      data-discipline={ascent.discipline}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onBlur={(event) => {
+        if (!rowRef.current?.contains(event.relatedTarget as Node)) {
+          onOpenChange(false);
+        }
+      }}
+    >
+      <div
+        className={`history-row-surface${dragging ? " is-dragging" : ""}`}
+        style={{ transform: `translateX(${offset}px)` }}
+      >
+        <span className="history-tape" aria-hidden="true" />
+        <span className="history-body">
+          <span className="history-discipline">
+            {disciplineLabel(ascent.discipline)}
+          </span>
+          <time
+            dateTime={ascent.timestamp.toISOString()}
+            className="history-when"
+          >
+            {dateFormat.format(ascent.timestamp)}
+          </time>
+        </span>
+        <span className="history-grade">{ascent.grade}</span>
+        <button
+          type="button"
+          className="history-delete"
+          aria-label={ariaLabel}
+          disabled={busy}
+          onClick={() => onDelete(ascent)}
+        >
+          {busy ? "Removing…" : "Remove"}
+        </button>
+      </div>
+      <button
+        type="button"
+        className="history-swipe-delete"
+        style={{ width: SWIPE_REVEAL_PX }}
+        aria-label={ariaLabel}
+        disabled={busy}
+        onFocus={() => onOpenChange(true)}
+        onClick={() => onDelete(ascent)}
+      >
+        {busy ? "Removing…" : "Remove"}
+      </button>
+    </li>
   );
 }
