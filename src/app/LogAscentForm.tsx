@@ -47,6 +47,20 @@ export function LogAscentForm() {
     // last-used discipline/grade are kept for logging several climbs in a row.
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+
+    // The datetime-local input yields a bare wall-clock string with no zone
+    // (e.g. "2026-08-11T14:00"). Resolve it to an absolute instant here on the
+    // client, where the local timezone is correct — otherwise the server action
+    // parses it in the server's zone (UTC) and the stored time is shifted. Send
+    // an ISO string with offset, matching the undo/re-log path in HistoryList.
+    const local = formData.get("timestamp");
+    if (typeof local === "string" && local !== "") {
+      const instant = new Date(local);
+      if (!Number.isNaN(instant.getTime())) {
+        formData.set("timestamp", instant.toISOString());
+      }
+    }
+
     startTransition(async () => {
       const result = await logAscent(formData);
       if (!result.ok) {
