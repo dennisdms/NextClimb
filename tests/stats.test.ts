@@ -45,9 +45,17 @@ describe("gradePyramid", () => {
       ascent("sport", "5.10a", "2026-08-01T13:00:00"), // different scale, ignored
     ];
     expect(gradePyramid(data, "bouldering")).toEqual([
-      { grade: "V2", count: 1 },
-      { grade: "V3", count: 0 }, // gap kept so the pyramid shape shows
-      { grade: "V4", count: 2 },
+      { grade: "V2", count: 1, isTarget: false },
+      { grade: "V3", count: 0, isTarget: false }, // gap kept so the shape shows
+      { grade: "V4", count: 2, isTarget: false },
+      { grade: "V5", count: 0, isTarget: true }, // next grade to aim for
+    ]);
+  });
+
+  it("omits the target row when the hardest send is the scale ceiling", () => {
+    const data = [ascent("bouldering", "V17", "2026-08-01T10:00:00")];
+    expect(gradePyramid(data, "bouldering")).toEqual([
+      { grade: "V17", count: 1, isTarget: false },
     ]);
   });
 

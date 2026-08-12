@@ -56,7 +56,7 @@ export function withinWindow(
   return ascents.filter((a) => a.timestamp.getTime() >= cutoff);
 }
 
-export type PyramidBar = { grade: Grade; count: number };
+export type PyramidBar = { grade: Grade; count: number; isTarget: boolean };
 
 /**
  * Count of ascents per grade for one discipline, in scale order (ticket 02).
@@ -65,6 +65,10 @@ export type PyramidBar = { grade: Grade; count: number };
  * hardest sent are included even at zero, so the pyramid's shape (a broad base
  * narrowing upward) is visible instead of collapsing out the gaps. Returns `[]`
  * when the discipline has no ascents.
+ *
+ * The row one grade above the hardest send is appended as the `isTarget` bar —
+ * the next grade to aim for — always at count 0, so the view can flag it. It is
+ * omitted when the hardest send is already the scale ceiling (no grade above).
  */
 export function gradePyramid(
   ascents: readonly Ascent[],
@@ -85,9 +89,10 @@ export function gradePyramid(
 
   if (highest === -1) return [];
 
+  const top = Math.min(highest + 1, scale.length - 1);
   const bars: PyramidBar[] = [];
-  for (let i = lowest; i <= highest; i++) {
-    bars.push({ grade: scale[i], count: counts[i] });
+  for (let i = lowest; i <= top; i++) {
+    bars.push({ grade: scale[i], count: counts[i], isTarget: i > highest });
   }
   return bars;
 }
