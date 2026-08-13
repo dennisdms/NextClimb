@@ -25,7 +25,7 @@ jobs:
           set -eu
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
 
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login "$REGISTRY" -u "${{ gitea.actor }}" --password-stdin
+          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login "$REGISTRY" -u "${{ gitea.actor }}" --password-stdin
           docker build -t "$REGISTRY/$IMAGE:$SHORT_SHA" .
           docker push "$REGISTRY/$IMAGE:$SHORT_SHA"
 
