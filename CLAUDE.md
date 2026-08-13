@@ -1,5 +1,4 @@
-Be as clear and concise as possible. Sacrifice grammar for concisions.
+# About
+Simple climbing tracker used to logo and track completed limbs.
 
-Use comments very sparingly and only if the code doesn't document itself. Strive to make the code document itself.
-
-Use pnpm do not use npm.
+Written in NextJS using pnpm (do not use npm).
