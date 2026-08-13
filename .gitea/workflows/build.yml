@@ -1,0 +1,41 @@
+name: build-and-deploy
+
+on:
+  push:
+    branches:
+      - main
+    # The deploy step below commits the new image tag back to this same branch -
+    # ignore commits that only touch cluster manifests so that push doesn't retrigger itself.
+    paths-ignore:
+      - 'clusters/**'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build, push image, and bump deployed tag
+        env:
+          REGISTRY: gitea.gitea.svc.cluster.local:3000
+          IMAGE: dschimtzek/rockclimbing-tracker
+          DEPLOY_MANIFEST: clusters/homelab/apps/rockclimbing-tracker/deployment.yaml
+        run: |
+          set -eu
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login "$REGISTRY" -u "${{ gitea.actor }}" --password-stdin
+          docker build -t "$REGISTRY/$IMAGE:$SHORT_SHA" .
+          docker push "$REGISTRY/$IMAGE:$SHORT_SHA"
+
+          # kubelet can't resolve $REGISTRY (pod-only DNS) - the deployed manifest must keep
+          # using the tailnet hostname even though we just pushed via the in-cluster one.
+          sed -i "s#image: gitea.tailde7673.ts.net/$IMAGE:.*#image: gitea.tailde7673.ts.net/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
+
+          git config user.name "gitea-actions"
+          git config user.email "actions@noreply.gitea.local"
+          git add "$DEPLOY_MANIFEST"
+          git commit -m "deploy: rockclimbing-tracker@${SHORT_SHA}"
+          git remote set-url origin "http://${{ gitea.actor }}:${{ secrets.GITHUB_TOKEN }}@${REGISTRY}/dschimtzek/NextClimb.git"
+          git push origin HEAD:main

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rockclimbing-tracker
+  namespace: rockclimbing-tracker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rockclimbing-tracker
+  template:
+    metadata:
+      labels:
+        app: rockclimbing-tracker
+    spec:
+      containers:
+        - name: rockclimbing-tracker
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      imagePullSecrets:
+        - name: gitea-registry
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: rockclimbing-tracker-data
