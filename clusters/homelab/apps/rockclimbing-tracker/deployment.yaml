@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:migrator
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:98a03dd
           imagePullPolicy: Always
           command: ["pnpm", "db:migrate"]
           env:
@@ -28,7 +28,7 @@ spec:
               mountPath: /data
       containers:
         - name: rockclimbing-tracker
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:latest
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:98a03dd
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
