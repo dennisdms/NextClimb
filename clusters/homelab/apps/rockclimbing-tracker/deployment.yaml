@@ -15,6 +15,17 @@ spec:
       labels:
         app: rockclimbing-tracker
     spec:
+      initContainers:
+        - name: migrate
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:migrator
+          imagePullPolicy: Always
+          command: ["pnpm", "db:migrate"]
+          env:
+            - name: DATABASE_URL
+              value: /data/climbs.db
+          volumeMounts:
+            - name: data
+              mountPath: /data
       containers:
         - name: rockclimbing-tracker
           image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:latest

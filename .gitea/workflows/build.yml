@@ -4,8 +4,7 @@ on:
   push:
     branches:
       - main
-    # The deploy step below commits the new image tag back to this same branch -
-    # ignore commits that only touch cluster manifests so that push doesn't retrigger itself.
+    # Avoid retriggering: the deploy step below commits back to main, touching only this.
     paths-ignore:
       - 'clusters/**'
 
@@ -28,6 +27,12 @@ jobs:
           echo "${{ secrets.REGISTRY_TOKEN }}" | docker login "$REGISTRY" -u "${{ gitea.actor }}" --password-stdin
           docker build -t "$REGISTRY/$IMAGE:$SHORT_SHA" .
           docker push "$REGISTRY/$IMAGE:$SHORT_SHA"
+
+          # Reuse the build stage (already has tsx + src/db + drizzle/) as the migrate
+          # init container's image. Fixed tag, not per-SHA: migrations are idempotent,
+          # so the manifest never needs to bump this one in lockstep.
+          docker build --target build -t "$REGISTRY/$IMAGE:migrator" .
+          docker push "$REGISTRY/$IMAGE:migrator"
 
           sed -i "s#image: $REGISTRY/$IMAGE:.*#image: $REGISTRY/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
 

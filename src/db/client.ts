@@ -2,8 +2,9 @@ import { connect, DB_PATH } from "./connect";
 
 /**
  * The application's single SQLite connection (ADR-0002: one file, one replica).
- * Migrations are applied on first open. Cached on `globalThis` so Next.js
- * hot-reloads reuse one connection instead of opening a new file handle each time.
+ * Assumes migrations already ran via the standalone migrate step. Cached on
+ * `globalThis` so Next.js hot-reloads reuse one connection instead of opening a
+ * new file handle each time.
  */
 const globalForDb = globalThis as unknown as {
   __climbsDb?: ReturnType<typeof connect>["db"];

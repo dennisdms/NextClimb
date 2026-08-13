@@ -1,11 +1,11 @@
-import { connect, DB_PATH } from "./connect";
+import { connect, migrate, DB_PATH } from "./connect";
 
 /**
- * Standalone migration runner (`npm run db:migrate`). The app also migrates on
- * open, but a dedicated step lets migrations run as an explicit part of a deploy
- * — e.g. a Kubernetes init container before the single app replica starts
- * (ADR-0002).
+ * Standalone migration runner (`npm run db:migrate`) - the explicit deploy step
+ * that applies migrations, e.g. a Kubernetes init container before the single app
+ * replica starts (ADR-0002). The app itself does not migrate on open.
  */
-const { sqlite } = connect(DB_PATH);
+const { db, sqlite } = connect(DB_PATH);
+migrate(db);
 sqlite.close();
 console.log(`Migrations applied to ${DB_PATH}`);

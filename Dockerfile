@@ -38,6 +38,11 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@11.2.2 --activate
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# db/client.ts opens the DB at import time, and Next's build imports every route
+# module - including force-dynamic ones - to collect page data. :memory: keeps that
+# hermetic: each build worker gets its own isolated DB instead of touching a shared
+# on-disk file, same as the tests already use.
+ENV DATABASE_URL=:memory:
 RUN pnpm build
 
 # --- runner: minimal image with only what the server needs at runtime.
