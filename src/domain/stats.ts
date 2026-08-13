@@ -19,19 +19,18 @@ import {
  */
 
 /** Selectable look-back windows for the grade pyramid (ticket 02). */
-export const TIME_WINDOWS = ["30d", "90d", "1y", "all"] as const;
+export const TIME_WINDOWS = ["today", "30d", "1y", "all"] as const;
 
 export type TimeWindow = (typeof TIME_WINDOWS)[number];
 
-const WINDOW_DAYS: Record<Exclude<TimeWindow, "all">, number> = {
+const WINDOW_DAYS: Record<Exclude<TimeWindow, "all" | "today">, number> = {
   "30d": 30,
-  "90d": 90,
   "1y": 365,
 };
 
 const WINDOW_LABELS: Record<TimeWindow, string> = {
+  today: "Today",
   "30d": "Last 30 days",
-  "90d": "Last 90 days",
   "1y": "Last year",
   all: "All time",
 };
@@ -42,7 +41,9 @@ export function timeWindowLabel(window: TimeWindow): string {
 
 /**
  * Keep only ascents at or after the window's cut-off (measured back from `now`).
- * `"all"` returns every ascent. The result preserves input order.
+ * `"today"` cuts off at local midnight rather than 24 hours back, so it matches
+ * the calendar day the viewer is climbing on. `"all"` returns every ascent. The
+ * result preserves input order.
  */
 export function withinWindow(
   ascents: readonly Ascent[],
@@ -52,7 +53,10 @@ export function withinWindow(
   if (window === "all") {
     return [...ascents];
   }
-  const cutoff = now.getTime() - WINDOW_DAYS[window] * 24 * 60 * 60 * 1000;
+  const cutoff =
+    window === "today"
+      ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+      : now.getTime() - WINDOW_DAYS[window] * 24 * 60 * 60 * 1000;
   return ascents.filter((a) => a.timestamp.getTime() >= cutoff);
 }
 

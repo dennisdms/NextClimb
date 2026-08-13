@@ -7,7 +7,7 @@
  * All arithmetic is in the viewer's local time, so a "week" or "month" lines up
  * with the calendar the single user actually climbs by (CONTEXT.md, ADR-0002).
  */
-export const PERIODS = ["week", "month"] as const;
+export const PERIODS = ["day", "week", "month"] as const;
 
 export type Period = (typeof PERIODS)[number];
 
@@ -16,15 +16,18 @@ function pad(n: number): string {
 }
 
 /**
- * The start instant of the period containing `date`. Weeks start on Monday;
- * months on the 1st. Returned as a local-midnight Date so it is a stable bucket
- * anchor.
+ * The start instant of the period containing `date`. Days are themselves;
+ * weeks start on Monday; months on the 1st. Returned as a local-midnight Date
+ * so it is a stable bucket anchor.
  */
 export function startOfPeriod(date: Date, period: Period): Date {
   const y = date.getFullYear();
   const m = date.getMonth();
   if (period === "month") {
     return new Date(y, m, 1);
+  }
+  if (period === "day") {
+    return new Date(y, m, date.getDate());
   }
   // Monday-based week: getDay() is 0=Sun..6=Sat; days back to Monday is (day+6)%7.
   const daysFromMonday = (date.getDay() + 6) % 7;
@@ -41,15 +44,16 @@ export function periodKey(date: Date, period: Period): string {
   return period === "month" ? base : `${base}-${pad(start.getDate())}`;
 }
 
-/** The bucket start immediately after `start` (one week / one month later). */
+/** The bucket start immediately after `start` (one day / week / month later). */
 function nextPeriod(start: Date, period: Period): Date {
   if (period === "month") {
     return new Date(start.getFullYear(), start.getMonth() + 1, 1);
   }
+  const step = period === "day" ? 1 : 7;
   return new Date(
     start.getFullYear(),
     start.getMonth(),
-    start.getDate() + 7,
+    start.getDate() + step,
   );
 }
 

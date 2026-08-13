@@ -20,19 +20,25 @@ function ascent(
 describe("withinWindow", () => {
   const now = new Date("2026-08-02T12:00:00");
   const data = [
+    ascent("bouldering", "V1", "2026-08-02T08:00:00"), // earlier today
     ascent("bouldering", "V2", "2026-08-01T10:00:00"), // 1 day ago
     ascent("bouldering", "V3", "2026-06-01T10:00:00"), // ~62 days ago
     ascent("bouldering", "V4", "2025-08-01T10:00:00"), // ~1 year ago
   ];
 
+  it("keeps only ascents since local midnight for today", () => {
+    const kept = withinWindow(data, "today", now);
+    expect(kept.map((a) => a.grade)).toEqual(["V1"]);
+  });
+
   it("keeps only ascents inside a 30-day window", () => {
     const kept = withinWindow(data, "30d", now);
-    expect(kept.map((a) => a.grade)).toEqual(["V2"]);
+    expect(kept.map((a) => a.grade)).toEqual(["V1", "V2"]);
   });
 
   it("widens with the window", () => {
-    expect(withinWindow(data, "90d", now)).toHaveLength(2);
-    expect(withinWindow(data, "all", now)).toHaveLength(3);
+    expect(withinWindow(data, "1y", now)).toHaveLength(3);
+    expect(withinWindow(data, "all", now)).toHaveLength(4);
   });
 });
 

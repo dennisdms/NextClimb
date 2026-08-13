@@ -11,6 +11,14 @@ import {
 const wed = new Date(2026, 7, 5, 14, 30);
 
 describe("startOfPeriod", () => {
+  it("snaps a day to its own local midnight", () => {
+    const start = startOfPeriod(wed, "day");
+    expect(start.getFullYear()).toBe(2026);
+    expect(start.getMonth()).toBe(7);
+    expect(start.getDate()).toBe(5);
+    expect(start.getHours()).toBe(0);
+  });
+
   it("snaps a month to the 1st at local midnight", () => {
     const start = startOfPeriod(wed, "month");
     expect(start.getFullYear()).toBe(2026);
@@ -38,6 +46,10 @@ describe("startOfPeriod", () => {
 });
 
 describe("periodKey", () => {
+  it("keys days as YYYY-MM-DD", () => {
+    expect(periodKey(wed, "day")).toBe("2026-08-05");
+  });
+
   it("keys months as YYYY-MM", () => {
     expect(periodKey(wed, "month")).toBe("2026-08");
   });
@@ -53,6 +65,14 @@ describe("periodKey", () => {
 });
 
 describe("enumeratePeriods", () => {
+  it("lists every day inclusive, gaps included", () => {
+    const from = new Date(2026, 7, 5); // Wed
+    const to = new Date(2026, 7, 8); // Sat
+    expect(
+      enumeratePeriods(from, to, "day").map((d) => periodKey(d, "day")),
+    ).toEqual(["2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08"]);
+  });
+
   it("lists every month inclusive, gaps included", () => {
     const from = new Date(2026, 5, 15); // June
     const to = new Date(2026, 8, 2); // September
@@ -80,6 +100,10 @@ describe("enumeratePeriods", () => {
 });
 
 describe("formatPeriod", () => {
+  it("labels days with month and day", () => {
+    expect(formatPeriod(new Date(2026, 7, 5), "day")).toBe("Aug 5");
+  });
+
   it("labels months with month and year", () => {
     expect(formatPeriod(new Date(2026, 7, 1), "month")).toBe("Aug 2026");
   });

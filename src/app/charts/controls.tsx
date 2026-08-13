@@ -77,7 +77,7 @@ export function PeriodToggle({
       options={PERIODS}
       value={value}
       onChange={onChange}
-      labelFor={(p) => (p === "week" ? "Week" : "Month")}
+      labelFor={(p) => (p === "day" ? "Day" : p === "week" ? "Week" : "Month")}
     />
   );
 }
