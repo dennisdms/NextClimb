@@ -18,7 +18,7 @@ jobs:
 
       - name: Build, push image, and bump deployed tag
         env:
-          REGISTRY: gitea.gitea.svc.cluster.local:3000
+          REGISTRY: gitea.tailde7673.ts.net
           IMAGE: dschimtzek/rockclimbing-tracker
           DEPLOY_MANIFEST: clusters/homelab/apps/rockclimbing-tracker/deployment.yaml
         run: |
@@ -29,13 +29,11 @@ jobs:
           docker build -t "$REGISTRY/$IMAGE:$SHORT_SHA" .
           docker push "$REGISTRY/$IMAGE:$SHORT_SHA"
 
-          # kubelet can't resolve $REGISTRY (pod-only DNS) - the deployed manifest must keep
-          # using the tailnet hostname even though we just pushed via the in-cluster one.
-          sed -i "s#image: gitea.tailde7673.ts.net/$IMAGE:.*#image: gitea.tailde7673.ts.net/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
+          sed -i "s#image: $REGISTRY/$IMAGE:.*#image: $REGISTRY/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
 
           git config user.name "gitea-actions"
           git config user.email "actions@noreply.gitea.local"
           git add "$DEPLOY_MANIFEST"
           git commit -m "deploy: rockclimbing-tracker@${SHORT_SHA}"
-          git remote set-url origin "http://${{ gitea.actor }}:${{ secrets.GITHUB_TOKEN }}@${REGISTRY}/dschimtzek/NextClimb.git"
+          git remote set-url origin "https://${{ gitea.actor }}:${{ secrets.GITHUB_TOKEN }}@${REGISTRY}/dschimtzek/NextClimb.git"
           git push origin HEAD:main
