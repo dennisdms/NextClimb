@@ -34,7 +34,9 @@ jobs:
           docker build --target build -t "$REGISTRY/$IMAGE:migrator" .
           docker push "$REGISTRY/$IMAGE:migrator"
 
-          sed -i "s#image: $REGISTRY/$IMAGE:.*#image: $REGISTRY/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
+          # Excludes the migrate init container's `:migrator` line - that tag is
+          # fixed (see comment above) and must not be bumped to the per-SHA tag.
+          sed -i "/:migrator/! s#image: $REGISTRY/$IMAGE:.*#image: $REGISTRY/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
 
           git config user.name "gitea-actions"
           git config user.email "actions@noreply.gitea.local"

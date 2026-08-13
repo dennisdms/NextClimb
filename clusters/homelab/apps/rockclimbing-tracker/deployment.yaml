@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:98a03dd
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:migrator
           imagePullPolicy: Always
           command: ["pnpm", "db:migrate"]
           env:
