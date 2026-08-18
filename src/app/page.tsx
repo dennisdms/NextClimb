@@ -16,6 +16,11 @@ export default function Home() {
       </section>
 
       <section aria-label="History" className="card">
+        <div className="history-toolbar">
+          <a href="/api/export" className="btn-export" download>
+            Export CSV
+          </a>
+        </div>
         <HistoryList ascents={ascents} />
       </section>
     </>

@@ -195,6 +195,44 @@ body::after {
   box-shadow: var(--shadow);
 }
 
+/* Sits above the history list, inside the History card — tight grouping with
+   the data it acts on, instead of floating between the two cards at full
+   inter-card rhythm. */
+.history-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+/* A quiet tertiary action, matched in weight to .history-undo/.history-delete
+   rather than a bordered button — it's a rare utility, not a second primary
+   action competing with "Log ascent". */
+.btn-export {
+  padding: 0.3rem 0;
+  border: none;
+  background: none;
+  border-radius: var(--radius-xs);
+  color: var(--chalk-faint);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.btn-export:hover {
+  color: var(--chalk);
+  text-decoration-color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.btn-export:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 2px;
+}
+
 /* ---- Log form ---- */
 .log-form {
   display: flex;
