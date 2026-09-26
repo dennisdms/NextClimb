@@ -1,31 +1,284 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-03T00:00:00.000Z",
+  "generatedAt": "2026-09-26T22:05:07.000Z",
   "title": "Design System: Rockclimbing Tracker",
   "extensions": {
     "colorMeta": {
-      "wall": { "role": "neutral", "displayName": "Concrete Wall", "canonical": "#17191a", "tonalRamp": ["#0d0e0f", "#131516", "#17191a", "#212527", "#2c3134", "#3f4547", "#6b7275", "#c9cdcd"] },
-      "panel": { "role": "neutral", "displayName": "Concrete Panel", "canonical": "#212527", "tonalRamp": ["#0d0e0f", "#151719", "#1c1f20", "#212527", "#282d2f", "#3a4043", "#6b7275", "#c9cdcd"] },
-      "chalk": { "role": "neutral", "displayName": "Chalk", "canonical": "#ecede9", "tonalRamp": ["#2a2b28", "#42433f", "#5c5e59", "#767b7b", "#a3a8a7", "#c9cbc7", "#ecede9", "#f7f8f5"] },
-      "steel": { "role": "secondary", "displayName": "Steel", "canonical": "#a4abb4", "tonalRamp": ["#1c2024", "#2b3138", "#3d454e", "#525b65", "#6c7783", "#8a939d", "#a4abb4", "#c8cdd2"] },
-      "tape-bouldering": { "role": "primary", "displayName": "Route-Tape Amber", "canonical": "#e4a34c", "tonalRamp": ["#3a2708", "#5c3e10", "#835a1c", "#ab762b", "#cd8e3a", "#e4a34c", "#eec07f", "#f6ddb8"] },
-      "tape-sport": { "role": "primary", "displayName": "Route-Tape Teal", "canonical": "#57b295", "tonalRamp": ["#0e2c24", "#154034", "#1e5646", "#2b7360", "#3d927a", "#57b295", "#8bcbb8", "#c0e3d8"] },
-      "tape-top-rope": { "role": "primary", "displayName": "Route-Tape Slate", "canonical": "#6e9bd6", "tonalRamp": ["#132338", "#1d3450", "#284a6c", "#37628b", "#527fb0", "#6e9bd6", "#9cbce4", "#cadcf2"] }
+      "wall": {
+        "role": "neutral",
+        "displayName": "Concrete Wall",
+        "canonical": "#17191a",
+        "tonalRamp": [
+          "#0d0e0f",
+          "#131516",
+          "#17191a",
+          "#212527",
+          "#2c3134",
+          "#3f4547",
+          "#6b7275",
+          "#c9cdcd"
+        ]
+      },
+      "wall-2": {
+        "role": "neutral",
+        "displayName": "Concrete Well",
+        "canonical": "#1c1f20",
+        "tonalRamp": [
+          "#090c0d",
+          "#1c1f20",
+          "#3f4344",
+          "#5e6263",
+          "#7f8384",
+          "#a2a6a7",
+          "#c6cacb",
+          "#ebeff1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Concrete Panel",
+        "canonical": "#212527",
+        "tonalRamp": [
+          "#0d0e0f",
+          "#151719",
+          "#1c1f20",
+          "#212527",
+          "#282d2f",
+          "#3a4043",
+          "#6b7275",
+          "#c9cdcd"
+        ]
+      },
+      "panel-hi": {
+        "role": "neutral",
+        "displayName": "Panel Hover",
+        "canonical": "#282d2f",
+        "tonalRamp": [
+          "#080c0e",
+          "#282d2f",
+          "#3e4345",
+          "#5d6265",
+          "#7d8386",
+          "#a0a6a9",
+          "#c4cacd",
+          "#e9f0f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Seam Hairline",
+        "canonical": "#33383a",
+        "tonalRamp": [
+          "#080c0e",
+          "#212628",
+          "#33383a",
+          "#5d6264",
+          "#7e8386",
+          "#a0a6a9",
+          "#c4cacd",
+          "#e9f0f2"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Seam",
+        "canonical": "#3f4547",
+        "tonalRamp": [
+          "#070c0e",
+          "#212628",
+          "#3f4547",
+          "#5c6265",
+          "#7d8486",
+          "#9fa6a9",
+          "#c3cbcd",
+          "#e8f0f2"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#ecede9",
+        "tonalRamp": [
+          "#2a2b28",
+          "#42433f",
+          "#5c5e59",
+          "#767b7b",
+          "#a3a8a7",
+          "#c9cbc7",
+          "#ecede9",
+          "#f7f8f5"
+        ]
+      },
+      "chalk-dim": {
+        "role": "neutral",
+        "displayName": "Chalk Dim",
+        "canonical": "#a3a8a7",
+        "tonalRamp": [
+          "#090c0b",
+          "#222625",
+          "#3f4342",
+          "#5e6261",
+          "#7f8382",
+          "#a3a8a7",
+          "#c5cac9",
+          "#eaf0ef"
+        ]
+      },
+      "chalk-faint": {
+        "role": "neutral",
+        "displayName": "Chalk Faint",
+        "canonical": "#767b7b",
+        "tonalRamp": [
+          "#080c0c",
+          "#222626",
+          "#3e4343",
+          "#5d6262",
+          "#767b7b",
+          "#a1a6a6",
+          "#c5caca",
+          "#eaf0f0"
+        ]
+      },
+      "steel": {
+        "role": "secondary",
+        "displayName": "Steel",
+        "canonical": "#a4abb4",
+        "tonalRamp": [
+          "#1c2024",
+          "#2b3138",
+          "#3d454e",
+          "#525b65",
+          "#6c7783",
+          "#8a939d",
+          "#a4abb4",
+          "#c8cdd2"
+        ]
+      },
+      "tape-bouldering": {
+        "role": "primary",
+        "displayName": "Route-Tape Amber",
+        "canonical": "#e4a34c",
+        "tonalRamp": [
+          "#3a2708",
+          "#5c3e10",
+          "#835a1c",
+          "#ab762b",
+          "#cd8e3a",
+          "#e4a34c",
+          "#eec07f",
+          "#f6ddb8"
+        ]
+      },
+      "tape-sport": {
+        "role": "primary",
+        "displayName": "Route-Tape Teal",
+        "canonical": "#57b295",
+        "tonalRamp": [
+          "#0e2c24",
+          "#154034",
+          "#1e5646",
+          "#2b7360",
+          "#3d927a",
+          "#57b295",
+          "#8bcbb8",
+          "#c0e3d8"
+        ]
+      },
+      "tape-top-rope": {
+        "role": "primary",
+        "displayName": "Route-Tape Slate",
+        "canonical": "#6e9bd6",
+        "tonalRamp": [
+          "#132338",
+          "#1d3450",
+          "#284a6c",
+          "#37628b",
+          "#527fb0",
+          "#6e9bd6",
+          "#9cbce4",
+          "#cadcf2"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Warning Red",
+        "canonical": "#e5786b",
+        "tonalRamp": [
+          "#310000",
+          "#560000",
+          "#7b1411",
+          "#a13b31",
+          "#c75d52",
+          "#e5786b",
+          "#ffa596",
+          "#ffcaba"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The app title only." },
-      "headline": { "displayName": "Headline", "purpose": "Card and section headings." },
-      "body": { "displayName": "Body", "purpose": "Prose, hints, and control text." },
-      "label": { "displayName": "Label / Mono", "purpose": "Uppercase field labels, timestamps, and scale tags — the route-tape label printer." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "The app title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card and section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, hints, and control text."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Inputs, discipline options, history rows, and the empty state — the workhorse control size."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Subtitle, card hints, nav tabs, segment controls, and form errors."
+      },
+      "micro": {
+        "displayName": "Micro / Mono",
+        "purpose": "History timestamps, set in tabular monospace."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Uppercase field labels, control legends, and the V-scale/YDS scale tag — the route-tape label printer."
+      }
     },
     "shadows": [
-      { "name": "panel-lift", "value": "0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6)", "purpose": "Soft ambient elevation on cards and the brand mark. Never a colored glow." }
+      {
+        "name": "panel-lift",
+        "value": "0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6)",
+        "purpose": "Soft ambient elevation on cards and the brand mark. Never a colored glow."
+      }
     ],
     "motion": [
-      { "name": "ease-standard", "value": "ease", "purpose": "0.15s color/background transitions on controls." }
+      {
+        "name": "ease-standard",
+        "value": "ease",
+        "purpose": "0.15s color, background, border-color and box-shadow transitions on controls."
+      },
+      {
+        "name": "ease-swipe-settle",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "0.25s transform easing that snaps a swiped history row open or shut; removed entirely while the finger is down."
+      },
+      {
+        "name": "press-nudge",
+        "value": "transform 0.05s ease",
+        "purpose": "The primary button's 1px downward nudge on :active."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce -> transition: none",
+        "purpose": "All transitions are disabled under the OS reduced-motion preference."
+      }
     ],
     "breakpoints": [
-      { "name": "narrow", "value": "560px" }
+      {
+        "name": "narrow",
+        "value": "560px"
+      }
     ]
   },
   "components": [
@@ -76,6 +329,13 @@
       "description": "A pill tab in the concrete nav tray; active carries a steel underline.",
       "html": "<a class=\"ds-nav-link ds-nav-active\">Log</a>",
       "css": ".ds-nav-link { padding: 0.5rem 0.8rem; border-radius: 8px; color: #a3a8a7; text-decoration: none; font-family: Archivo, system-ui, sans-serif; font-weight: 600; font-size: 0.9rem; border: 1px solid transparent; transition: background 0.15s ease, color 0.15s ease; } .ds-nav-link:hover { color: #ecede9; background: #212527; } .ds-nav-active { background: #212527; border-color: #3f4547; color: #ecede9; box-shadow: inset 0 -2px 0 #a4abb4; }"
+    },
+    {
+      "name": "History Row",
+      "kind": "custom",
+      "description": "The signature log row: [tape strip | discipline + timestamp | grade badge | remove]. Three states are shown — at rest, swiped open to reveal the Warning Red delete panel, and the post-delete 'Deleted · Undo' line. In the app the swipe panel is gated behind @media (hover: none) and (pointer: coarse) and the inline Remove link is hidden there; both are shown here so the states are inspectable. Undo is steel, not a tape color.",
+      "html": "<ul class=\"ds-history\"><li class=\"ds-history-row\" style=\"--tape: var(--tape-bouldering)\"><div class=\"ds-history-surface\"><span class=\"ds-history-tape\"></span><span class=\"ds-history-body\"><span class=\"ds-history-discipline\">Bouldering</span><time class=\"ds-history-when\">26 Sep 2026, 18:04</time></span><span class=\"ds-history-grade\">V4</span><button type=\"button\" class=\"ds-history-delete\">Remove</button></div><button type=\"button\" class=\"ds-history-swipe-delete\">Remove</button></li><li class=\"ds-history-row is-open\" style=\"--tape: var(--tape-sport)\"><div class=\"ds-history-surface\"><span class=\"ds-history-tape\"></span><span class=\"ds-history-body\"><span class=\"ds-history-discipline\">Sport</span><time class=\"ds-history-when\">24 Sep 2026, 19:41</time></span><span class=\"ds-history-grade\">5.11c</span><button type=\"button\" class=\"ds-history-delete\">Remove</button></div><button type=\"button\" class=\"ds-history-swipe-delete\">Remove</button></li><li class=\"ds-history-row ds-history-row-deleted\"><span class=\"ds-history-deleted-msg\">Deleted</span><button type=\"button\" class=\"ds-history-undo\">Undo</button></li></ul>",
+      "css": ".ds-history{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:0 1.25rem;}.ds-history-row{position:relative;overflow:hidden;touch-action:pan-y;border-top:1px solid var(--line);}.ds-history-row:first-child{border-top:none;}.ds-history-surface{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:0.85rem;padding:0.8rem 0;background:var(--panel);transition:transform 0.25s cubic-bezier(0.22,1,0.36,1);}.ds-history-row.is-open .ds-history-surface{transform:translateX(-88px);}.ds-history-surface.is-dragging{transition:none;}.ds-history-tape{width:4px;align-self:stretch;min-height:34px;border-radius:var(--radius-pill);background:var(--tape);}.ds-history-body{display:flex;flex-direction:column;gap:0.15rem;min-width:0;}.ds-history-discipline{font-size:0.95rem;font-weight:600;color:var(--chalk);}.ds-history-when{font-family:var(--font-mono);color:var(--chalk-dim);font-size:0.76rem;font-variant-numeric:tabular-nums;}.ds-history-grade{justify-self:end;font-weight:700;font-size:0.95rem;color:var(--tape);background:color-mix(in srgb,var(--tape) 14%,var(--wall-2));border:1px solid color-mix(in srgb,var(--tape) 30%,transparent);padding:0.28rem 0.6rem;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums;min-width:3ch;text-align:center;}.ds-history-delete{justify-self:end;padding:0.3rem 0 0.3rem 0.3rem;border:none;background:none;color:var(--chalk-faint);font:inherit;font-size:0.9rem;font-weight:600;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px;cursor:pointer;transition:color 0.15s ease,text-decoration-color 0.15s ease;}.ds-history-delete:hover{color:var(--error);text-decoration-color:color-mix(in srgb,var(--error) 60%,transparent);}.ds-history-delete:focus-visible{outline:2px solid var(--steel);outline-offset:2px;border-radius:var(--radius-xs);}.ds-history-swipe-delete{display:flex;position:absolute;top:0;right:0;bottom:0;width:88px;align-items:center;justify-content:center;border:none;background:var(--error);color:#16181a;font:inherit;font-size:0.9rem;font-weight:700;cursor:pointer;}.ds-history-swipe-delete:focus-visible{outline:2px solid var(--steel);outline-offset:-2px;}.ds-history-row-deleted{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0.85rem;padding:0.8rem 0;}.ds-history-deleted-msg{display:flex;align-items:center;gap:0.6rem;color:var(--chalk-faint);font-size:0.9rem;}.ds-history-undo{padding:0;border:none;background:none;color:var(--steel);font:inherit;font-size:0.9rem;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;justify-self:start;}.ds-history-undo:hover{color:var(--chalk);}@media (prefers-reduced-motion: reduce){.ds-history-surface{transition:none;}}"
     }
   ],
   "narrative": {
@@ -89,11 +349,31 @@
       "Committed dark; no light theme."
     ],
     "rules": [
-      { "name": "The Tape Code Rule", "body": "The three tape colors mean disciplines — amber Bouldering, teal Sport, slate Top-rope — and nothing else. Never use a tape color decoratively.", "section": "colors" },
-      { "name": "The Matte Rule", "body": "No glow, no neon, no colored halos. Accents are muted and matte; emphasis comes from meaning and weight, not luminance.", "section": "colors" },
-      { "name": "The Mono-for-Data Rule", "body": "Monospace is only for labels, timestamps, and scale tags — the route-tape label printer. Never for prose or as a 'technical' costume.", "section": "typography" },
-      { "name": "The Tonal-First Rule", "body": "Separation comes from the concrete ramp and hairlines before shadow. Reach for a lighter surface tone before a heavier shadow.", "section": "elevation" },
-      { "name": "The Coded Action Rule", "body": "The primary button and selected discipline states wear the active discipline's tape color, confirming which discipline you're logging in the color itself.", "section": "components" }
+      {
+        "name": "The Tape Code Rule",
+        "body": "The three tape colors mean disciplines — amber Bouldering, teal Sport, slate Top-rope — and nothing else. Never use a tape color decoratively.",
+        "section": "colors"
+      },
+      {
+        "name": "The Matte Rule",
+        "body": "No glow, no neon, no colored halos. Accents are muted and matte; emphasis comes from meaning and weight, not luminance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-for-Data Rule",
+        "body": "Monospace is only for labels, timestamps, and scale tags — the route-tape label printer. Never for prose or as a 'technical' costume.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal-First Rule",
+        "body": "Separation comes from the concrete ramp and hairlines before shadow. Reach for a lighter surface tone before a heavier shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Coded Action Rule",
+        "body": "The primary button and selected discipline states wear the active discipline's tape color, confirming which discipline you're logging in the color itself.",
+        "section": "components"
+      }
     ],
     "dos": [
       "Do code every discipline with its fixed tape color (amber / teal / slate) consistently across dots, badges, tape strips, buttons, and chart series.",

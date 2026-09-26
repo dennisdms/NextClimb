@@ -268,9 +268,19 @@ pill used as the discipline marker down the left of each history row.
   color.
 
 ### History Row (signature)
-- A grid of [tape strip | discipline + timestamp | grade badge]. The **tape
-  strip** is a 4px full-height rounded pill in the discipline's tape color — the
-  route-tape marker, not a generic accent border. Rows divide with 1px hairlines.
+- A grid of [tape strip | discipline + timestamp | grade badge | remove]. The
+  **tape strip** is a 4px full-height rounded pill in the discipline's tape color
+  — the route-tape marker, not a generic accent border. Rows divide with 1px
+  hairlines.
+- **Removal is pointer-dependent.** On a fine pointer the row carries an inline
+  "Remove" text link (chalk-faint, underline surfacing in Warning Red on hover).
+  On a coarse pointer that link is hidden and the affordance becomes a **swipe**:
+  the opaque row surface slides left over 88px of travel to uncover a Warning Red
+  delete panel beneath it. Past halfway snaps open, short of it snaps shut.
+- **Deletion is immediate, then reversible.** The row is not soft-deleted; it is
+  replaced in place by a quiet "Deleted · Undo" line for 5 seconds, and Undo
+  re-logs the ascent. The Undo link is **steel**, not a tape color — it is UI
+  chrome, not a discipline (per the Tape Code Rule).
 
 ### Navigation
 - A concrete tray (Well background, 1px hairline, 12px radius) holding pill tabs.
