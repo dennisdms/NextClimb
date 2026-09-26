@@ -15,6 +15,21 @@ spec:
       labels:
         app: rockclimbing-tracker
     spec:
+      # Both containers run as the image's unprivileged `node` user (uid/gid 1000,
+      # set by `USER node` in the runner stage). This must cover the migrate init
+      # container too: it creates climbs.db, and if it ran as root the file would
+      # land root-owned 0644, leaving the app unable to write it ("attempt to write
+      # a readonly database"). SQLite in WAL mode needs write access even to read,
+      # since it creates the -shm/-wal sidecars, so that breaks every page.
+      #
+      # fsGroup makes the PVC group-owned by 1000 and group-writable, which is what
+      # lets uid 1000 create the database in a freshly provisioned volume; it also
+      # repairs an existing volume's ownership on mount.
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
       initContainers:
         - name: migrate
           image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:migrator
