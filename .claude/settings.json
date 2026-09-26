@@ -1,0 +1,30 @@
+{
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write/MultiEdit on UI files, full-rule deep pass on Stop. Tracked so the hooks work on every dev machine; the path degrades to a no-op if the impeccable skill isn't installed.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/impeccable/scripts/hook.mjs\"; [ ! -f \"$H\" ] || node \"$H\"",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/impeccable/scripts/hook.mjs\"; [ ! -f \"$H\" ] || node \"$H\"",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
+          }
+        ]
+      }
+    ]
+  }
+}

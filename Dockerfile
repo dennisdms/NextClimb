@@ -5,8 +5,10 @@
 # better-sqlite3 native binary matches the runtime platform (ADR-0002).
 
 # Debian 13 (trixie) ships GLIBC 2.41; better-sqlite3's prebuilt binary needs
-# >= 2.38, so the older bookworm-slim image cannot load it.
-ARG NODE_VERSION=22-trixie-slim
+# >= 2.38, so the older bookworm-slim image cannot load it. The major version
+# tracks .nvmrc / package.json "engines" so the image builds and runs on the
+# same Node the app is developed and tested against.
+ARG NODE_VERSION=26-trixie-slim
 
 # --- deps: install dependencies (with build tools for the native SQLite module).
 FROM node:${NODE_VERSION} AS deps
@@ -17,8 +19,11 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 # Pin pnpm to the version that produced the committed lockfile, so the image
 # resolves dependencies exactly as the host does (a newer pnpm changes install
-# defaults and would reject the frozen lockfile).
-RUN corepack enable && corepack prepare pnpm@11.2.2 --activate
+# defaults and would reject the frozen lockfile). Keep this in lockstep with
+# package.json's "packageManager" field, which pins the same version on hosts.
+# Installed via npm, not corepack: corepack was unbundled from Node and is absent
+# from the node:26 images.
+RUN npm i -g pnpm@11.20.0
 COPY package.json pnpm-lock.yaml ./
 # Image-only pnpm settings (never committed, so host/CI installs are unaffected):
 #  - minimumReleaseAge: 0 waives pnpm's time-gate — this installs the exact,
@@ -35,7 +40,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # --- build: compile the Next app into .next/standalone.
 FROM node:${NODE_VERSION} AS build
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@11.2.2 --activate
+RUN npm i -g pnpm@11.20.0
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # db/client.ts opens the DB at import time, and Next's build imports every route

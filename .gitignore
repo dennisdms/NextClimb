@@ -31,6 +31,22 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+# claude code: per-machine state and local overrides.
+# Previously these lived only in .git/info/exclude (per-clone, never pushed) and
+# in a user-global gitignore, so a fresh clone surfaced them as untracked noise.
+# .claude/settings.json is deliberately NOT listed - it is tracked and shared.
+/.claude/settings.local.json
+/.claude/scheduled_tasks.json
+/.claude/scheduled_tasks.lock
+/.claude/routines/.state/
+/.claude/worktrees/
+/.claude/checkpoints/
+/.claude/mailbox/
+/.claude/agent-registry.json
+/.claude/agent-memory-local
+/.claude/first-run
+/.claude/assistant-daemon-state.json
+
 # impeccable-ignore-start
 # Ephemeral output, runtime state, and per-dev overrides.
 # Unanchored: .impeccable may sit at the repo root or under a nested
