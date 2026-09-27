@@ -4,4 +4,3 @@ allowBuilds:
   sharp: true
 minimumReleaseAgeExclude:
   - tsx@4.23.4
-managePackageManagerVersions: true
