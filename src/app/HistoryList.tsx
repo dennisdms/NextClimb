@@ -327,7 +327,9 @@ function HistoryRow({
     onOpenChange(open);
   }
 
-  const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent from ${dateFormat.format(ascent.timestamp)}`;
+  // Null until hydrated — see useHydrated. The label drops the time until then.
+  const when = hydrated ? dateFormat.format(ascent.timestamp) : null;
+  const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent${when ? ` from ${when}` : ""}`;
 
   return (
     <li
@@ -358,7 +360,7 @@ function HistoryRow({
             className="history-when"
           >
             {/* A no-break space holds the line height until the time renders. */}
-            {hydrated ? dateFormat.format(ascent.timestamp) : "\u00a0"}
+            {when ?? "\u00a0"}
           </time>
         </span>
         <span className="history-grade">{ascent.grade}</span>
