@@ -110,6 +110,14 @@ body::after {
 }
 
 .page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The content column; stacks the page's cards. The shell itself is full
+   width so the desktop header bar can span the viewport. */
+.page-main {
+  width: 100%;
   max-width: 660px;
   margin: 0 auto;
   /* Insets keep content clear of the notch/status bar (viewportFit: cover)
@@ -123,17 +131,10 @@ body::after {
   gap: 1.5rem;
 }
 
-/* Stacks the page's cards with the same rhythm as the shell. */
-.page-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
 /* ---- Header ---- */
 /* On phones the header holds only the visually-hidden title and the fixed tab
-   bar, so it has no box of its own — otherwise it would still claim a flex
-   gap at the top of the page. It becomes a real flex item again on desktop. */
+   bar, so it has no box of its own. On desktop it becomes the full-width
+   top bar. */
 .page-header {
   display: contents;
 }
@@ -154,7 +155,8 @@ body::after {
 
 /* ---- Nav: route-tape tabs ----
    Phones: a tab bar fixed to the bottom edge, within thumb reach.
-   Desktop (see the min-width: 768px block): a tray at the top of the column. */
+   Desktop (see the min-width: 768px block): a row of tabs in the full-width
+   header bar, aligned to the content column. */
 .nav {
   position: fixed;
   inset: auto 0 0 0;
@@ -815,29 +817,37 @@ input[type="datetime-local"]:hover {
 }
 
 @media (min-width: 560px) {
-  .page {
+  .page-main {
     padding-top: calc(2.25rem + env(safe-area-inset-top));
   }
 }
 
-/* Desktop: the tab bar moves back into the header as a tray at the top of
-   the column, shrunk to its tabs. */
+/* Desktop: the header becomes a full-width bar pinned to the top; the tabs
+   inside it line up with the content column below. */
 @media (min-width: 768px) {
-  .page {
-    padding-bottom: 4rem;
-  }
   .page-header {
-    display: flex;
-    flex-direction: column;
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: env(safe-area-inset-top);
+    background: var(--wall-2);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  }
+  .page-main {
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
   }
   .nav {
     position: static;
-    align-self: flex-start;
-    flex-wrap: wrap;
+    max-width: 660px;
+    margin: 0 auto;
     min-height: 0;
-    padding: 0.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    padding: 0.6rem calc(1.1rem + env(safe-area-inset-right)) 0.6rem
+      calc(1.1rem + env(safe-area-inset-left));
+    background: none;
+    border: 0;
     box-shadow: none;
   }
   .nav-link {
