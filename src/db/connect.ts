@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate as runMigrations } from "drizzle-orm/better-sqlite3/migrator";
+import journal from "../../drizzle/meta/_journal.json";
 import * as schema from "./schema";
 
 /**
@@ -23,6 +24,29 @@ export function connect(path: string) {
 
 export function migrate(db: ReturnType<typeof connect>["db"]) {
   runMigrations(db, { migrationsFolder: "./drizzle" });
+}
+
+/**
+ * Throw unless the database at `sqlite` has every migration in the bundled journal
+ * applied. The app never migrates itself, so this turns a missing or stale schema
+ * into one clear startup error instead of "no such table" on the first query.
+ * Compares timestamps the same way drizzle's migrator decides what is pending.
+ */
+export function assertMigrated(sqlite: Database.Database, path: string) {
+  const latest = journal.entries.at(-1)?.when ?? 0;
+  const hasTable = sqlite
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
+    .get();
+  const applied = hasTable
+    ? ((sqlite.prepare("SELECT max(created_at) AS t FROM __drizzle_migrations").get() as { t: number | null }).t ?? 0)
+    : 0;
+  if (applied < latest) {
+    throw new Error(notMigratedMessage(path));
+  }
+}
+
+export function notMigratedMessage(path: string) {
+  return `Database at ${path} is not migrated (or is behind) - run \`pnpm db:migrate\`.`;
 }
 
 export const DB_PATH = process.env.DATABASE_URL ?? "./data/climbs.db";
