@@ -177,7 +177,7 @@ body::after {
   justify-content: center;
   min-width: 0;
   text-align: center;
-  /* Tight side padding so five tabs fit a 320px phone without truncating. */
+  /* Tight side padding so the tabs fit a 320px phone without truncating. */
   padding: 0.5rem 0.25rem;
   border-radius: var(--radius-sm);
   color: var(--chalk-dim);
@@ -758,6 +758,19 @@ input[type="datetime-local"]:hover {
    pressed, but signals that it's locked. */
 .segment:disabled {
   cursor: not-allowed;
+}
+
+/* ---- Stats widgets ----
+   Each chart card on the stats page is titled in the same mono route-tape
+   signage as the control legends, one step larger. */
+.widget-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk);
 }
 
 /* ---- Chart frame ---- */

@@ -10,7 +10,7 @@ export type DeleteAscentResult = { ok: true } | { ok: false; error: string };
 
 // Every page that derives from the ascent list, so a create/delete keeps all
 // of them in sync rather than just the page the action happened to be called from.
-const ASCENT_DERIVED_PATHS = ["/", "/history", "/progress", "/pyramid", "/volume"] as const;
+const ASCENT_DERIVED_PATHS = ["/", "/history", "/stats"] as const;
 
 function revalidateAscentPages() {
   for (const path of ASCENT_DERIVED_PATHS) {

@@ -15,7 +15,7 @@ import { gradesFor } from "@/domain/grades";
 import { type Period } from "@/domain/period";
 import { maxGradePerPeriod, type TimeWindow, withinWindow } from "@/domain/stats";
 import { ChartFrame } from "../charts/ChartFrame";
-import { DisciplinePicker, PeriodToggle, TimeWindowPicker } from "../charts/controls";
+import { DisciplinePicker, PeriodToggle } from "../charts/controls";
 import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/theme";
 
 /**
@@ -27,9 +27,14 @@ import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/
  * then a few quiet periods, then another) still reads as one continuous trend
  * line instead of collapsing into isolated dots.
  */
-export function MaxGradeChart({ ascents }: { ascents: Ascent[] }) {
+export function MaxGradeChart({
+  ascents,
+  window,
+}: {
+  ascents: Ascent[];
+  window: TimeWindow;
+}) {
   const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
-  const [window, setWindow] = useState<TimeWindow>("all");
   const [period, setPeriod] = useState<Period>("month");
 
   const scale = gradesFor(discipline);
@@ -41,7 +46,6 @@ export function MaxGradeChart({ ascents }: { ascents: Ascent[] }) {
   return (
     <>
       <div className="controls">
-        <TimeWindowPicker value={window} onChange={setWindow} />
         <div className="controls-row">
           <DisciplinePicker value={discipline} onChange={setDiscipline} />
           <PeriodToggle value={period} onChange={setPeriod} />

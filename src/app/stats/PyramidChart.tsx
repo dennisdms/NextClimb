@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 import type { Ascent } from "@/domain/ascent";
 import { DISCIPLINES, type Discipline } from "@/domain/discipline";
 import { gradePyramid, type TimeWindow, withinWindow } from "@/domain/stats";
-import { DisciplinePicker, TimeWindowPicker } from "../charts/controls";
+import { DisciplinePicker } from "../charts/controls";
 import { disciplineColor } from "../charts/theme";
 
 /**
  * Grade pyramid (ticket 02): how many ascents at each grade, for one discipline
  * over a chosen window. All aggregation is the pure `gradePyramid` reduction
- * (ADR-0003); this component only holds the two filter selections and renders.
+ * (ADR-0003); this component only holds its discipline selection and renders; the
+ * window is shared across the stats page and passed in.
  *
  * Rendered as a centered population pyramid (ADR-0004) rather than through
  * Recharts like the other views: each grade is a row, hardest at the top down to
@@ -19,9 +20,14 @@ import { disciplineColor } from "../charts/theme";
  * shape reads at any volume. The `isTarget` row (next grade to aim for) is left
  * empty apart from its grade label.
  */
-export function PyramidChart({ ascents }: { ascents: Ascent[] }) {
+export function PyramidChart({
+  ascents,
+  window,
+}: {
+  ascents: Ascent[];
+  window: TimeWindow;
+}) {
   const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
-  const [window, setWindow] = useState<TimeWindow>("all");
 
   const bars = useMemo(
     () => gradePyramid(withinWindow(ascents, window), discipline),
@@ -34,7 +40,6 @@ export function PyramidChart({ ascents }: { ascents: Ascent[] }) {
   return (
     <>
       <div className="controls">
-        <TimeWindowPicker value={window} onChange={setWindow} />
         <div className="controls-row">
           <DisciplinePicker value={discipline} onChange={setDiscipline} />
         </div>

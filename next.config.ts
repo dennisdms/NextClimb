@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   // Dev only: let `next dev` serve its assets and HMR to a phone reaching it
   // over `tailscale serve` (https://denniss-pc.tailde7673.ts.net).
   allowedDevOrigins: ["denniss-pc.tailde7673.ts.net"],
+  // The pyramid, progress, and volume views were merged into /stats; keep old
+  // bookmarks and installed-PWA deep links working.
+  async redirects() {
+    return ["/pyramid", "/progress", "/volume"].map((source) => ({
+      source,
+      destination: "/stats",
+      permanent: true,
+    }));
+  },
 };
 
 export default nextConfig;

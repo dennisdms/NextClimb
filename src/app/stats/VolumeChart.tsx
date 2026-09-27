@@ -11,7 +11,7 @@ import {
 import { type Period } from "@/domain/period";
 import { type TimeWindow, volumePerPeriod, withinWindow } from "@/domain/stats";
 import { ChartFrame } from "../charts/ChartFrame";
-import { DisciplineFilter, PeriodToggle, TimeWindowPicker } from "../charts/controls";
+import { DisciplineFilter, PeriodToggle } from "../charts/controls";
 import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/theme";
 
 /**
@@ -20,9 +20,14 @@ import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/
  * two read consistently. Disciplines can be included/excluded; each shows as its
  * own coded band, and the bars stack to the combined total for the period.
  */
-export function VolumeChart({ ascents }: { ascents: Ascent[] }) {
+export function VolumeChart({
+  ascents,
+  window,
+}: {
+  ascents: Ascent[];
+  window: TimeWindow;
+}) {
   const [disciplines, setDisciplines] = useState<Discipline[]>([...DISCIPLINES]);
-  const [window, setWindow] = useState<TimeWindow>("all");
   const [period, setPeriod] = useState<Period>("month");
 
   const points = useMemo(
@@ -37,7 +42,6 @@ export function VolumeChart({ ascents }: { ascents: Ascent[] }) {
   return (
     <>
       <div className="controls">
-        <TimeWindowPicker value={window} onChange={setWindow} />
         <div className="controls-row">
           <DisciplineFilter selected={disciplines} onChange={setDisciplines} />
           <PeriodToggle value={period} onChange={setPeriod} />
