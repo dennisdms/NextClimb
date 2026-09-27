@@ -6,8 +6,8 @@
  * the network and simply fails when the server is unreachable — no write queue,
  * as the ticket requires.
  */
-const CACHE = "rock-shell-v1";
-const SHELL = ["/", "/pyramid", "/progress", "/volume", "/manifest.webmanifest"];
+const CACHE = "rock-shell-v2";
+const SHELL = ["/", "/history", "/pyramid", "/progress", "/volume", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

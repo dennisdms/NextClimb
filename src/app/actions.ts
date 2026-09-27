@@ -10,7 +10,7 @@ export type DeleteAscentResult = { ok: true } | { ok: false; error: string };
 
 // Every page that derives from the ascent list, so a create/delete keeps all
 // of them in sync rather than just the page the action happened to be called from.
-const ASCENT_DERIVED_PATHS = ["/", "/progress", "/pyramid", "/volume"] as const;
+const ASCENT_DERIVED_PATHS = ["/", "/history", "/progress", "/pyramid", "/volume"] as const;
 
 function revalidateAscentPages() {
   for (const path of ASCENT_DERIVED_PATHS) {
@@ -20,8 +20,8 @@ function revalidateAscentPages() {
 
 /**
  * Server action behind the log form. Validates the submitted fields through the
- * domain layer, persists on success, and revalidates the page so the new ascent
- * shows up atop the history list. Called directly from a submit handler (not as
+ * domain layer, persists on success, and revalidates the derived pages so the new
+ * ascent shows up atop the history list. Called directly from a submit handler (not as
  * a managed `<form action>`), so the form is never auto-reset — the client keeps
  * its controlled state as the source of truth.
  *

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { disciplineLabel } from "@/domain/discipline";
 import type { StoredAscent } from "@/repo/ascents";
-import { deleteAscent, logAscent } from "./actions";
+import { deleteAscent, logAscent } from "../actions";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",

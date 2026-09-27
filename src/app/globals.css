@@ -175,8 +175,10 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   text-align: center;
-  padding: 0.5rem 0.8rem;
+  /* Tight side padding so five tabs fit a 320px phone without truncating. */
+  padding: 0.5rem 0.25rem;
   border-radius: var(--radius-sm);
   color: var(--chalk-dim);
   text-decoration: none;
