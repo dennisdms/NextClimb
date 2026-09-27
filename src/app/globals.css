@@ -376,6 +376,20 @@ select {
 }
 input[type="datetime-local"] {
   color-scheme: dark;
+  /* iOS Safari sizes the native date control to its own intrinsic width and
+     ignores width/min-width, so it spills past the card edge. Dropping the
+     native appearance makes it honor the box like the <select> above. */
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  max-width: 100%;
+  /* iOS centers the value (and top-aligns it once appearance is removed);
+     match the select's left-aligned, vertically centered text. */
+  text-align: left;
+  line-height: calc(2.75rem - 2px);
+}
+input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 select:hover,
 input[type="datetime-local"]:hover {
