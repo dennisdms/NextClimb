@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -15,6 +16,23 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
 });
+
+const noopSubscribe = () => () => {};
+
+/**
+ * False during SSR and hydration, true afterwards. Ascent times are formatted
+ * only on the client: the server can't know the viewer's timezone (the
+ * container runs in UTC), and even with the same zone, engines disagree on
+ * the output ("Sep 24, 2026, 9:29 PM" in Node vs "... at 9:29 PM" in Safari),
+ * which fails hydration.
+ */
+function useHydrated() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 // How long a deleted row offers "Undo" before it's gone for good.
 const UNDO_WINDOW_MS = 5000;
@@ -230,6 +248,7 @@ function HistoryRow({
   onDelete: (ascent: StoredAscent) => void;
 }) {
   const rowRef = useRef<HTMLLIElement>(null);
+  const hydrated = useHydrated();
   const drag = useRef<{
     pointerId: number;
     startX: number;
@@ -338,7 +357,8 @@ function HistoryRow({
             dateTime={ascent.timestamp.toISOString()}
             className="history-when"
           >
-            {dateFormat.format(ascent.timestamp)}
+            {/* A no-break space holds the line height until the time renders. */}
+            {hydrated ? dateFormat.format(ascent.timestamp) : "\u00a0"}
           </time>
         </span>
         <span className="history-grade">{ascent.grade}</span>
