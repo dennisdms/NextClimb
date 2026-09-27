@@ -34,6 +34,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#17191a",
+  // Draw edge to edge so the safe-area insets in globals.css are populated;
+  // the bottom tab bar pads itself clear of the iPhone home indicator.
+  viewportFit: "cover",
 };
 
 // Direction contract — see new-work.md §5. Emitted as the first child of <body>

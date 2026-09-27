@@ -39,6 +39,10 @@
   --radius-pill: 999px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 
+  /* Height of the fixed bottom tab bar on phones, excluding the safe-area
+     inset; the page reserves this much room below its content. */
+  --nav-height: 3.6rem;
+
   --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   --font-mono: var(--font-mono, "SFMono-Regular"), ui-monospace, "SF Mono",
@@ -108,7 +112,12 @@ body::after {
 .page {
   max-width: 660px;
   margin: 0 auto;
-  padding: 1.75rem 1.1rem 4rem;
+  /* Insets keep content clear of the notch/status bar (viewportFit: cover)
+     and of the fixed bottom tab bar plus the home indicator. */
+  padding: calc(1.75rem + env(safe-area-inset-top))
+    calc(1.1rem + env(safe-area-inset-right))
+    calc(2rem + var(--nav-height) + env(safe-area-inset-bottom))
+    calc(1.1rem + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -122,9 +131,11 @@ body::after {
 }
 
 /* ---- Header ---- */
+/* On phones the header holds only the visually-hidden title and the fixed tab
+   bar, so it has no box of its own — otherwise it would still claim a flex
+   gap at the top of the page. It becomes a real flex item again on desktop. */
 .page-header {
-  display: flex;
-  flex-direction: column;
+  display: contents;
 }
 
 /* Keeps the app name in the document outline and for screen readers without
@@ -141,19 +152,29 @@ body::after {
   border: 0;
 }
 
-/* ---- Nav: route-tape tabs ---- */
+/* ---- Nav: route-tape tabs ----
+   Phones: a tab bar fixed to the bottom edge, within thumb reach.
+   Desktop (see the min-width: 768px block): a tray at the top of the column. */
 .nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
   display: flex;
-  flex-wrap: wrap;
   gap: 0.4rem;
-  padding: 0.3rem;
+  padding: 0.4rem calc(0.5rem + env(safe-area-inset-right))
+    calc(0.4rem + env(safe-area-inset-bottom))
+    calc(0.5rem + env(safe-area-inset-left));
+  min-height: calc(var(--nav-height) + env(safe-area-inset-bottom));
   background: var(--wall-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
 .nav-link {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding: 0.5rem 0.8rem;
   border-radius: var(--radius-sm);
@@ -795,12 +816,29 @@ input[type="datetime-local"]:hover {
 
 @media (min-width: 560px) {
   .page {
-    padding-top: 2.25rem;
+    padding-top: calc(2.25rem + env(safe-area-inset-top));
   }
-  /* Shrink the tray to its tabs so it no longer stretches to the column's
-     right edge; on phones the tabs still fill the tray full-width. */
+}
+
+/* Desktop: the tab bar moves back into the header as a tray at the top of
+   the column, shrunk to its tabs. */
+@media (min-width: 768px) {
+  .page {
+    padding-bottom: 4rem;
+  }
+  .page-header {
+    display: flex;
+    flex-direction: column;
+  }
   .nav {
+    position: static;
     align-self: flex-start;
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: none;
   }
   .nav-link {
     flex: 0 1 auto;
