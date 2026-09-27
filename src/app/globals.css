@@ -821,7 +821,8 @@ input[type="datetime-local"]:hover {
 }
 
 /* Desktop: the tab bar moves back into the header as a tray at the top of
-   the column, shrunk to its tabs. */
+   the column, spanning its full width like the cards below; the tabs share
+   the width equally (flex from the base .nav-link rule). */
 @media (min-width: 768px) {
   .page {
     padding-bottom: 4rem;
@@ -832,16 +833,11 @@ input[type="datetime-local"]:hover {
   }
   .nav {
     position: static;
-    align-self: flex-start;
-    flex-wrap: wrap;
     min-height: 0;
     padding: 0.3rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: none;
-  }
-  .nav-link {
-    flex: 0 1 auto;
   }
 }
 
