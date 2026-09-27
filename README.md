@@ -12,6 +12,7 @@ version). Don't use npm.
 ```sh
 pnpm install
 pnpm db:migrate   # creates ./data/climbs.db — required on a fresh checkout
+pnpm db:seed      # optional: ~14 months of fake ascents (--reset to replace)
 pnpm dev          # http://localhost:3000
 ```
 
