@@ -4,35 +4,15 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   useTransition,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { disciplineLabel } from "@/domain/discipline";
+import type { Session } from "@/domain/session";
 import type { StoredAscent } from "@/repo/ascents";
-import { deleteAscent, logAscent } from "../actions";
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-const noopSubscribe = () => () => {};
-
-/**
- * False during SSR and hydration, true afterwards. Ascent times are formatted
- * only on the client: the server can't know the viewer's timezone (the
- * container runs in UTC), and even with the same zone, engines disagree on
- * the output ("Sep 24, 2026, 9:29 PM" in Node vs "... at 9:29 PM" in Safari),
- * which fails hydration.
- */
-function useHydrated() {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-}
+import { deleteAscent, restoreAscent } from "./actions";
+import { dateTimeFormat } from "./format";
+import { useHydrated } from "./useHydrated";
 
 // How long a deleted row offers "Undo" before it's gone for good.
 const UNDO_WINDOW_MS = 5000;
@@ -41,19 +21,28 @@ const UNDO_WINDOW_MS = 5000;
 // the open/close threshold (past halfway snaps open, short of it snaps shut).
 const SWIPE_REVEAL_PX = 88;
 
+/** A deleted ascent awaiting possible undo, with its session as it was. */
+type PendingDelete = { ascent: StoredAscent; session: Session };
+
 /**
- * Renders the history list and owns delete/undo. Deleting is not a soft
- * delete: the server row is removed immediately. "Undo" works by re-logging
- * the same ascent (a fresh id) via the same action the form uses — there's no
- * separate restore path, since a re-inserted ascent is indistinguishable from
- * a freshly logged one.
+ * Renders a list of climbs (one session's, on the Log and session detail
+ * pages) and owns delete/undo. Deleting is not a soft delete: the server row
+ * is removed immediately (its session stays, even if that leaves it empty;
+ * only ending an empty active session discards it). "Undo" restores the ascent under its original id, recreating
+ * the session from the snapshot the delete returned if needed.
  *
  * Rows the server already deleted are kept visible here as a "Deleted · Undo"
  * placeholder for `UNDO_WINDOW_MS`, since the server's `ascents` prop stops
  * including them the moment the delete revalidates.
  */
-export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
-  const [pendingDeletes, setPendingDeletes] = useState<Map<number, StoredAscent>>(
+export function AscentList({
+  ascents,
+  emptyMessage,
+}: {
+  ascents: StoredAscent[];
+  emptyMessage: string;
+}) {
+  const [pendingDeletes, setPendingDeletes] = useState<Map<number, PendingDelete>>(
     new Map(),
   );
   const [busyIds, setBusyIds] = useState<Set<number>>(new Set());
@@ -108,7 +97,10 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
           return;
         }
         setOpenSwipeId((prev) => (prev === ascent.id ? null : prev));
-        setPendingDeletes((prev) => new Map(prev).set(ascent.id, ascent));
+        // Already gone on the server (e.g. deleted in another tab): nothing to undo.
+        if (result.session === null) return;
+        const pending = { ascent, session: result.session };
+        setPendingDeletes((prev) => new Map(prev).set(ascent.id, pending));
         setFocusTargetId(ascent.id);
         const timer = setTimeout(() => {
           setPendingDeletes((prev) => {
@@ -127,7 +119,7 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
     });
   }
 
-  function handleUndo(ascent: StoredAscent) {
+  function handleUndo({ ascent, session }: PendingDelete) {
     if (busyIds.has(ascent.id)) return;
     const timer = timers.current.get(ascent.id);
     if (timer) {
@@ -138,11 +130,7 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
     setBusy(ascent.id, true);
     startTransition(async () => {
       try {
-        const formData = new FormData();
-        formData.set("discipline", ascent.discipline);
-        formData.set("grade", ascent.grade);
-        formData.set("timestamp", ascent.timestamp.toISOString());
-        const result = await logAscent(formData);
+        const result = await restoreAscent(ascent, session);
         if (!result.ok) {
           setErrorMessage(result.error);
           return;
@@ -163,8 +151,8 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
   const items = [
     ...ascents.map((ascent) => ({ deleted: false as const, ascent })),
     ...Array.from(pendingDeletes.values())
-      .filter((ascent) => !ascents.some((a) => a.id === ascent.id))
-      .map((ascent) => ({ deleted: true as const, ascent })),
+      .filter(({ ascent }) => !ascents.some((a) => a.id === ascent.id))
+      .map(({ ascent }) => ({ deleted: true as const, ascent })),
   ].sort((a, b) => {
     const byTime = b.ascent.timestamp.getTime() - a.ascent.timestamp.getTime();
     return byTime !== 0 ? byTime : b.ascent.id - a.ascent.id;
@@ -179,7 +167,7 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
       ) : null}
 
       {items.length === 0 ? (
-        <p className="empty">No ascents yet — log your first one above.</p>
+        <p className="empty">{emptyMessage}</p>
       ) : (
         <ol className="history">
           {items.map(({ deleted, ascent }) =>
@@ -200,7 +188,10 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
                       else undoRefs.current.delete(ascent.id);
                     }}
                     disabled={busyIds.has(ascent.id)}
-                    onClick={() => handleUndo(ascent)}
+                    onClick={() => {
+                      const pending = pendingDeletes.get(ascent.id);
+                      if (pending) handleUndo(pending);
+                    }}
                   >
                     {busyIds.has(ascent.id) ? "Restoring…" : "Undo"}
                   </button>
@@ -226,7 +217,7 @@ export function HistoryList({ ascents }: { ascents: StoredAscent[] }) {
 }
 
 /**
- * A single history row. On mouse/trackpad it behaves exactly as before (an
+ * A single climb row. On mouse/trackpad it behaves exactly as before (an
  * inline "Remove" link, shown via CSS on `hover: hover` devices). On touch
  * it hides that link and instead lets the row be swiped left to reveal a
  * "Remove" action underneath — the same `onDelete` the link calls, just a
@@ -328,7 +319,7 @@ function HistoryRow({
   }
 
   // Null until hydrated — see useHydrated. The label drops the time until then.
-  const when = hydrated ? dateFormat.format(ascent.timestamp) : null;
+  const when = hydrated ? dateTimeFormat.format(ascent.timestamp) : null;
   const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent${when ? ` from ${when}` : ""}`;
 
   return (

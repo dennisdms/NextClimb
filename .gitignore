@@ -71,3 +71,6 @@ yarn-error.log*
 # not in upstream README's list, but matches its runtime-log pattern
 .impeccable/questions/
 # impeccable-ignore-end
+
+# SQLTools scratch query files
+*.session.sql

@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // better-sqlite3 is a native module; keep it external to the server bundle.
   serverExternalPackages: ["better-sqlite3"],
+  // CSV import posts the whole file to a server action; the 1 MB default caps
+  // it at roughly 15k climbs.
+  experimental: {
+    serverActions: { bodySizeLimit: "10mb" },
+  },
   // Dev only: let `next dev` serve its assets and HMR to a phone reaching it
   // over `tailscale serve` (https://denniss-pc.tailde7673.ts.net).
   allowedDevOrigins: ["denniss-pc.tailde7673.ts.net"],

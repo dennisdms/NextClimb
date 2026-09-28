@@ -1,18 +1,10 @@
 "use client";
 
 import { type FormEvent, useEffect, useState, useTransition } from "react";
-import { DISCIPLINES, type Discipline, disciplineLabel } from "@/domain/discipline";
+import type { Discipline } from "@/domain/discipline";
 import { gradesFor } from "@/domain/grades";
 import { logAscent } from "./actions";
-
-// "Top-rope" wraps to two lines in the narrow 3-up mobile picker, stretching
-// every option (grid rows stretch to the tallest cell). Abbreviate just the
-// picker's visible text; the full name stays the button's accessible name.
-const DISCIPLINE_OPTION_TEXT: Record<Discipline, string> = {
-  bouldering: "Bouldering",
-  sport: "Sport",
-  "top-rope": "TR",
-};
+import { DisciplineTapePicker } from "./DisciplineTapePicker";
 
 /** Format a Date as the local value a <input type="datetime-local"> expects. */
 function toLocalInputValue(date: Date): string {
@@ -23,9 +15,18 @@ function toLocalInputValue(date: Date): string {
   );
 }
 
-export function LogAscentForm() {
+/**
+ * The log form. Its discipline is controlled by the parent, which also scopes
+ * the session stats to it; the form keeps its grade in range when it changes.
+ */
+export function LogAscentForm({
+  discipline,
+  onDisciplineChange: setDiscipline,
+}: {
+  discipline: Discipline;
+  onDisciplineChange: (next: Discipline) => void;
+}) {
   // Discipline drives which grade scale is offered; keep grade in range on change.
-  const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
   const grades = gradesFor(discipline);
   const [grade, setGrade] = useState<string>(grades[0]);
 
@@ -80,28 +81,11 @@ export function LogAscentForm() {
         <span className="field-label" id="discipline-label">
           Discipline
         </span>
-        <div
-          className="discipline-picker"
-          role="group"
-          aria-labelledby="discipline-label"
-        >
-          {DISCIPLINES.map((d) => (
-            <button
-              key={d}
-              type="button"
-              className="discipline-option"
-              data-discipline={d}
-              aria-pressed={d === discipline}
-              aria-label={disciplineLabel(d)}
-              onClick={() => onDisciplineChange(d)}
-            >
-              <span className="tape-dot" aria-hidden="true" />
-              <span className="discipline-option-label" aria-hidden="true">
-                {DISCIPLINE_OPTION_TEXT[d]}
-              </span>
-            </button>
-          ))}
-        </div>
+        <DisciplineTapePicker
+          value={discipline}
+          onChange={onDisciplineChange}
+          labelledBy="discipline-label"
+        />
       </div>
 
       <div className="field grade-field">

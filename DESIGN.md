@@ -158,9 +158,12 @@ carry meaning, never decoration.
   control surfaces.
 - **Seam Hairline** (#33383a) / **Strong Seam** (#3f4547): 1px borders and
   dividers — the concrete's seams.
-- **Chalk** (#ecede9): Primary text. **Chalk Dim** (#a3a8a7): secondary text and
+- **Chalk** (#ecede9): Primary text, and the one solid surface outside the
+  tape colors: the "Start session" button. **Chalk Dim** (#a3a8a7): secondary text and
   labels. **Chalk Faint** (#767b7b): the quietest meta (scale tags, disabled).
-- **Warning Red** (#e5786b): Form errors only; kept distinct from tape amber.
+- **Warning Red** (#e5786b): Errors, and the controls that stop or remove
+  things — "End session", the swipe-to-delete panel, "Delete session". Never a
+  decorative accent; kept distinct from tape amber.
 
 ### Named Rules
 **The Tape Code Rule.** The three tape colors mean disciplines — amber Bouldering,
@@ -241,6 +244,20 @@ pill used as the discipline marker down the left of each history row.
   discipline changes.
 - **Hover / Focus:** `filter: brightness(1.06)` on hover; a 2px steel
   focus-visible ring. Active: a 1px downward nudge. Disabled: 55% opacity.
+- **Start session:** the play to End session's stop, and the only action on
+  the Log page between sessions. Full width, 52px tall, solid **Chalk** with
+  near-black Archivo 700 text and a rounded "play" triangle (12×14, optically
+  matched to the stop square). Not green (teal is Sport's tape) and not steel
+  (inert chrome). A faint top-light plus the soft drop; hover
+  `brightness(1.04)`, active nudge, 55% disabled like the primary button.
+- **End session:** the stop control, top-right of the session bar. Warning Red
+  worn matte, like a grade badge: a 13% red tint on Concrete Well, a 45% red
+  hairline, red Archivo 700 text, and a 10px rounded-square "stop" mark (the
+  tape-dot's shape). 44px tall. Hover brightens the hairline and deepens the
+  tint to at most 16% (deeper drops the label under 4.5:1); active, focus and
+  disabled follow the primary button. On phones (<480px) the session heading
+  takes its own row and the button sits right of the meta line beneath it. Deliberately never solid, so it
+  never outshouts "Log ascent". Reads "Discard session" when there are no climbs.
 
 ### Chips
 - **Grade badge:** The grade in the discipline's tape color on a faint tint of
@@ -261,7 +278,10 @@ pill used as the discipline marker down the left of each history row.
 - **Hover:** border shifts to Strong Seam. **Focus:** 2px steel ring.
 
 ### Discipline Picker (signature)
-- Three coded options in an equal 3-column grid. Each shows a rounded tape dot in
+- Three coded options in an equal 3-column grid (a column never shrinks below
+  its label, so on phones Bouldering keeps its natural width; below 360px the
+  columns size to their labels with tighter spacing, so nothing spills or
+  truncates). Each shows a rounded tape dot in
   its discipline color plus the label. Unselected: Concrete Well, chalk-dim.
   Selected: a faint tint of its tape color, that-color hairline, chalk text, and
   a soft ring around the dot. It is the app's primary control and its main use of
@@ -281,6 +301,20 @@ pill used as the discipline marker down the left of each history row.
   replaced in place by a quiet "Deleted · Undo" line for 5 seconds, and Undo
   re-logs the ascent. The Undo link is **steel**, not a tape color — it is UI
   chrome, not a discipline (per the Tape Code Rule).
+
+### Session Stats
+- One card, shared by the Log page (live, under the log form) and a past
+  session's page. Titled "Stats" in widget-title signage. It shows **one
+  discipline at a time**, because grades only compare within a discipline.
+- On the Log page, the log form's Discipline Picker drives it: picking Sport
+  to log also shows Sport's stats. On a past session's page, the same tape
+  picker sits at the top of the card. Both open on the latest climb's
+  discipline.
+- Content: a History-Row-style line (tape strip, discipline, climb count, and a
+  mono "TOP" label before the grade badge). Then, below a seam, a "Pyramid"
+  subtitle and the Stats page's pyramid over just this session, without its own
+  discipline switcher. A discipline with no climbs reads "No sport climbs this
+  session." The card is hidden until the session has a climb.
 
 ### Navigation
 - A concrete tray (Well background, 1px hairline, 12px radius) holding pill tabs.

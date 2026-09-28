@@ -223,7 +223,9 @@ body::after {
    inter-card rhythm. */
 .history-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.25rem 1.2rem;
   margin-bottom: 0.75rem;
 }
 
@@ -250,6 +252,10 @@ body::after {
 .btn-export:hover {
   color: var(--chalk);
   text-decoration-color: color-mix(in srgb, var(--chalk) 60%, transparent);
+}
+.btn-export:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 .btn-export:focus-visible {
   outline: 2px solid var(--steel);
@@ -288,7 +294,9 @@ body::after {
   flex: 1 1 100%;
 }
 
-/* Discipline picker — three coded tape options. */
+/* Discipline picker — three coded tape options. Equal thirds where they fit;
+   a 1fr column never shrinks below its label, so on phones "Bouldering" keeps
+   its natural width and the other two share the rest. */
 .discipline-picker {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -350,6 +358,21 @@ body::after {
   color: var(--chalk);
   border-color: color-mix(in srgb, var(--opt-tape) 55%, transparent);
   background: color-mix(in srgb, var(--opt-tape) 15%, var(--panel));
+}
+/* Narrowest phones (320–359px): at full spacing the three labels need more
+   than the card's width and the row spilled past its edge. Tighten the
+   spacing and size columns to their labels (auto tracks still stretch to
+   fill the row), keeping every label whole. */
+@media (max-width: 359px) {
+  .discipline-picker {
+    grid-template-columns: repeat(3, auto);
+    gap: 0.4rem;
+  }
+  .discipline-option {
+    gap: 0.4rem;
+    padding: 0.7rem 0.4rem;
+    font-size: 0.9rem;
+  }
 }
 .discipline-option[aria-pressed="true"] .tape-dot {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--opt-tape) 28%, transparent);
@@ -672,6 +695,389 @@ input[type="datetime-local"]:hover {
   border-radius: var(--radius-xs);
   background: var(--error);
   flex: none;
+}
+
+/* ---- Sessions ---- */
+.session-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.session-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk-dim);
+}
+.card-hint {
+  margin: 0.35rem 0 1.25rem;
+  color: var(--chalk-dim);
+  font-size: 0.9rem;
+}
+
+/* "In progress" marker — steel UI chrome, never a tape color. */
+.session-live {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--steel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  padding: 0.1rem 0.4rem;
+}
+
+.session-start {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* "Start session" — the play to End session's stop: the same construction
+   (rounded mark + label), opposite register. It can't be green (teal is
+   Sport's tape) or steel (inert chrome), so it wears solid chalk: the one
+   bright neutral of the wall, and what a climber reaches for before starting. */
+.btn-start-session {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.2rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--chalk);
+  color: #16181a;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  /* A faint top-light and soft drop, like the raised nav tab: pressable, matte. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 20px -12px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    transform 0.05s ease;
+}
+.btn-start-session-mark {
+  width: 12px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+}
+.btn-start-session:hover {
+  filter: brightness(1.04);
+}
+.btn-start-session:active {
+  transform: translateY(1px);
+}
+.btn-start-session:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  filter: none;
+  transform: none;
+}
+
+/* Session in progress: heading and meta on the left, "End session" on the
+   right, divided from the log form below by a seam. */
+.session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.session-bar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* "End session" — Warning Red, worn the matte way the grade chips wear their
+   tape: a faint tint, a hairline of the color, and colored type. Clearly the
+   stop control, yet quieter than the solid tape-colored "Log ascent". */
+.btn-end-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--error) 13%, var(--wall-2));
+  color: var(--error);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.05s ease;
+}
+.btn-end-session-mark {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  fill: currentColor;
+}
+/* Tint stops at 16%: any deeper and the red label drops below 4.5:1. The
+   brighter hairline carries most of the hover. */
+.btn-end-session:hover {
+  background: color-mix(in srgb, var(--error) 16%, var(--wall-2));
+  border-color: color-mix(in srgb, var(--error) 70%, transparent);
+}
+.btn-end-session:active {
+  transform: translateY(1px);
+}
+.btn-end-session:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  transform: none;
+}
+
+/* Phones: the heading and the button don't share one row, and letting the
+   button wrap on its own pushes the log form down. Instead the heading takes
+   the full width and the meta line shares the second row with the button. */
+@media (max-width: 479px) {
+  .session-bar {
+    row-gap: 0.25rem;
+  }
+  .session-bar-text {
+    display: contents;
+  }
+  .session-title {
+    flex-basis: 100%;
+  }
+  .session-bar .session-meta {
+    flex: 1 1 auto;
+  }
+}
+
+/* The last session, under "Start session" on the Log page. */
+.last-session {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.last-session-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+}
+
+/* History: one row per session. */
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.session-list li + li {
+  border-top: 1px solid var(--line);
+}
+.session-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.session-list li:first-child .session-link {
+  padding-top: 0.2rem;
+}
+.session-list li:last-child .session-link {
+  padding-bottom: 0.2rem;
+}
+.session-link:hover .session-line-date {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--chalk) 50%, transparent);
+  text-underline-offset: 3px;
+}
+.session-chevron {
+  flex: none;
+  color: var(--chalk-faint);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.session-line {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+}
+.session-line-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.session-line-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.session-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Session detail. */
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.85rem;
+  color: var(--chalk-dim);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--chalk);
+}
+.session-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 1.1rem;
+}
+.session-breakdown {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.session-breakdown-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0;
+}
+.session-breakdown-row + .session-breakdown-row {
+  border-top: 1px solid var(--line);
+}
+
+/* Session stats card: the total as a plain sentence in headline type (not a
+   hero number), the per-discipline breakdown, then the pyramid. */
+.stats-total {
+  margin: 0 0 0.6rem;
+  color: var(--chalk-dim);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.stats-total-value {
+  color: var(--chalk);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stats-picker {
+  margin-bottom: 0.75rem;
+}
+.stats-top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.stats-top-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk-dim);
+}
+.stats-subtitle {
+  margin: 1.1rem 0 0.9rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+.session-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.btn-danger-link {
+  padding: 0.3rem 0;
+  border: none;
+  background: none;
+  color: var(--chalk-faint);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.btn-danger-link:hover {
+  color: var(--error);
+  text-decoration-color: color-mix(in srgb, var(--error) 60%, transparent);
+}
+.btn-danger-link:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Import result, on its own line under the History toolbar's actions. */
+.toolbar-message {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--chalk-dim);
+  font-size: 0.9rem;
+  text-align: right;
+}
+.toolbar-message.history-error {
+  justify-content: flex-end;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 /* ---- Chart filter controls ---- */

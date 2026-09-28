@@ -29,6 +29,31 @@ export function PyramidChart({
 }) {
   const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
 
+  return (
+    <>
+      <div className="controls">
+        <div className="controls-row">
+          <DisciplinePicker value={discipline} onChange={setDiscipline} />
+        </div>
+      </div>
+      <Pyramid ascents={ascents} window={window} discipline={discipline} />
+    </>
+  );
+}
+
+/**
+ * The pyramid itself, for a discipline chosen elsewhere: by PyramidChart's own
+ * picker on the Stats page, or by the log form's picker in the session stats.
+ */
+export function Pyramid({
+  ascents,
+  window,
+  discipline,
+}: {
+  ascents: Ascent[];
+  window: TimeWindow;
+  discipline: Discipline;
+}) {
   const bars = useMemo(
     () => gradePyramid(withinWindow(ascents, window), discipline),
     [ascents, window, discipline],
@@ -39,11 +64,6 @@ export function PyramidChart({
 
   return (
     <>
-      <div className="controls">
-        <div className="controls-row">
-          <DisciplinePicker value={discipline} onChange={setDiscipline} />
-        </div>
-      </div>
       {bars.length === 0 ? (
         <p className="chart-empty">
           No ascents in this discipline and window yet.

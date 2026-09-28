@@ -15,6 +15,11 @@ const LINKS = [
   { href: "/stats", label: "Stats" },
 ] as const;
 
+/** Exact match for Log; sub-routes (e.g. /history/12) keep their section lit. */
+function isCurrent(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Nav() {
   const pathname = usePathname();
   return (
@@ -24,7 +29,7 @@ export function Nav() {
           key={link.href}
           href={link.href}
           className="nav-link"
-          aria-current={pathname === link.href ? "page" : undefined}
+          aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
         >
           {link.label}
         </Link>

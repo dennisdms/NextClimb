@@ -1,14 +1,22 @@
 # Rockclimbing Tracker
 
 A personal tool for one climber to log indoor climbs and watch their progress
-over time. It records *successes only* and keeps the model deliberately flat.
+over time. It records *successes only*, grouped into sessions, and otherwise
+keeps the model deliberately flat.
 
 ## Language
 
+**Session**:
+One visit to the wall. The climber starts a session before logging anything and
+ends it when done; ending sets its end to the time of the last ascent (a session
+ended with no ascents is discarded). At most one session is in progress at a
+time. History is a list of sessions. See ADR-0005.
+_Avoid_: visit, workout, day (a session is not tied to a calendar day).
+
 **Ascent**:
-A single successful indoor climb, recorded as `{ when, discipline, grade }`.
-Every stored record is a success by definition — there is no concept of a failed
-or partial attempt. The Ascent is the only entity in the system.
+A single successful indoor climb, recorded as `{ when, discipline, grade }`,
+always within a Session. Every stored record is a success by definition — there
+is no concept of a failed or partial attempt.
 _Avoid_: send, entry, log line, attempt (an "attempt" implies possible failure,
 which we never record).
 

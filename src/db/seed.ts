@@ -1,14 +1,17 @@
 import { parseArgs } from "node:util";
 import { count } from "drizzle-orm";
 import type { Ascent } from "@/domain/ascent";
+import type { SessionWithAscents } from "@/domain/csv";
 import type { Discipline } from "@/domain/discipline";
 import { gradeOrder, gradesFor } from "@/domain/grades";
+import { replaceAllSessions } from "@/repo/sessions";
 import { assertMigrated, connect, DB_PATH } from "./connect";
-import { ascents } from "./schema";
+import { sessions } from "./schema";
 
 /**
  * Development seeder (`pnpm db:seed`). Fills the local database with a plausible
- * climbing history: ~14 months of evening sessions, 1-3 a week, whose grades
+ * climbing history: ~14 months of evening sessions, 1-3 a week, each stored as
+ * an ended Session starting a few minutes before its first ascent, whose grades
  * climb steadily over time and skew toward the climber's current limit (so the
  * pyramid, max-grade and volume charts all have something to show, including the
  * "all time" vs "last year" windows). Generation is seeded, so the same
@@ -18,7 +21,7 @@ import { ascents } from "./schema";
  * the schema to be migrated first, like the app does.
  *
  *   pnpm db:seed                  # seed an empty database
- *   pnpm db:seed --reset          # wipe all ascents, then seed
+ *   pnpm db:seed --reset          # wipe all sessions and ascents, then seed
  *   pnpm db:seed --months 3 --seed 7
  */
 
@@ -87,13 +90,13 @@ function pickGrade(discipline: Discipline, progress: number) {
   return scale[Math.min(Math.max(ordinal, 0), scale.length - 1)];
 }
 
-function generate(): Ascent[] {
+function generate(): SessionWithAscents[] {
   const end = new Date();
   const start = new Date(end);
   start.setMonth(start.getMonth() - months);
   const span = end.getTime() - start.getTime();
 
-  const result: Ascent[] = [];
+  const result: SessionWithAscents[] = [];
   for (const day = new Date(start); day < end; day.setDate(day.getDate() + 1)) {
     // ~2 sessions a week on average; an occasional week off comes for free.
     if (!chance(2 / 7)) continue;
@@ -105,11 +108,15 @@ function generate(): Ascent[] {
 
     const time = new Date(day);
     time.setHours(between(17, 19), between(0, 59), 0, 0);
+    const startedAt = new Date(time);
+    const sessionAscents: Ascent[] = [];
     for (let i = 0; i < climbs; i++) {
       time.setMinutes(time.getMinutes() + between(gap[0], gap[1]));
       if (time > end) break;
-      result.push({ timestamp: new Date(time), discipline, grade: pickGrade(discipline, progress) });
+      sessionAscents.push({ timestamp: new Date(time), discipline, grade: pickGrade(discipline, progress) });
     }
+    if (sessionAscents.length === 0) continue;
+    result.push({ startedAt, endedAt: sessionAscents[sessionAscents.length - 1].timestamp, ascents: sessionAscents });
   }
   return result;
 }
@@ -118,20 +125,15 @@ const { db, sqlite } = connect(DB_PATH);
 try {
   assertMigrated(sqlite, DB_PATH);
 
-  const existing = db.select({ n: count() }).from(ascents).get()?.n ?? 0;
+  const existing = db.select({ n: count() }).from(sessions).get()?.n ?? 0;
   if (existing > 0 && !args.reset) {
-    throw new Error(`${DB_PATH} already has ${existing} ascents - pass --reset to replace them.`);
+    throw new Error(`${DB_PATH} already has ${existing} sessions - pass --reset to replace them.`);
   }
 
-  const rows = generate();
-  db.transaction((tx) => {
-    tx.delete(ascents).run();
-    // Chunked to stay under SQLite's bound-parameter limit.
-    for (let i = 0; i < rows.length; i += 500) {
-      tx.insert(ascents).values(rows.slice(i, i + 500)).run();
-    }
-  });
-  console.log(`Seeded ${rows.length} ascents over ${months} months into ${DB_PATH}`);
+  const generated = generate();
+  replaceAllSessions(db, generated);
+  const total = generated.reduce((n, s) => n + s.ascents.length, 0);
+  console.log(`Seeded ${generated.length} sessions (${total} ascents) over ${months} months into ${DB_PATH}`);
 } finally {
   sqlite.close();
 }

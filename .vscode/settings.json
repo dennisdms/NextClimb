@@ -1,3 +1,11 @@
 {
-    "git.ignoreLimitWarning": true
+    "git.ignoreLimitWarning": true,
+    "sqltools.connections": [
+        {
+            "previewLimit": 500,
+            "driver": "SQLite",
+            "name": "dev-db",
+            "database": "${workspaceFolder:NextClimb}/data/climbs.db"
+        }
+    ]
 }

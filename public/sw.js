@@ -6,7 +6,7 @@
  * the network and simply fails when the server is unreachable — no write queue,
  * as the ticket requires.
  */
-const CACHE = "rock-shell-v3";
+const CACHE = "rock-shell-v4";
 const SHELL = ["/", "/history", "/stats", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

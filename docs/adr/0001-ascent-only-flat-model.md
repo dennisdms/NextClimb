@@ -15,6 +15,7 @@ Consequences, accepted knowingly:
   *is* the success.
 - **No sessions.** "Sessions" are derived at read time by grouping ascents by
   day; there is no session record and nowhere to attach visit-level notes.
+  *Superseded by [ADR-0005](0005-sessions.md): sessions are now a stored entity.*
 
 Why: this is a single-user personal tool whose goal is spotting plateaus via
 grade aggregates, not reconstructing the history of individual gym problems
