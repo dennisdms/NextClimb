@@ -30,9 +30,18 @@ export function LogAscentForm({
   const grades = gradesFor(discipline);
   const [grade, setGrade] = useState<string>(grades[0]);
 
-  // Default the timestamp to "now" on mount (client-only to avoid hydration skew).
+  // The timestamp field follows the clock (client-only to avoid hydration skew)
+  // until the climber edits it. Untouched, the climb is logged at the instant of
+  // submitting, to the second — the field only shows minutes, and would
+  // otherwise still hold the time of the previous log.
   const [now, setNow] = useState("");
-  useEffect(() => setNow(toLocalInputValue(new Date())), []);
+  const [edited, setEdited] = useState(false);
+  useEffect(() => {
+    if (edited) return;
+    setNow(toLocalInputValue(new Date()));
+    const id = window.setInterval(() => setNow(toLocalInputValue(new Date())), 15_000);
+    return () => window.clearInterval(id);
+  }, [edited]);
 
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -55,7 +64,9 @@ export function LogAscentForm({
     // parses it in the server's zone (UTC) and the stored time is shifted. Send
     // an ISO string with offset, matching the undo/re-log path in HistoryList.
     const local = formData.get("timestamp");
-    if (typeof local === "string" && local !== "") {
+    if (!edited) {
+      formData.set("timestamp", new Date().toISOString());
+    } else if (typeof local === "string" && local !== "") {
       const instant = new Date(local);
       if (!Number.isNaN(instant.getTime())) {
         formData.set("timestamp", instant.toISOString());
@@ -69,7 +80,9 @@ export function LogAscentForm({
         return;
       }
       setError(null);
-      setNow(toLocalInputValue(new Date())); // ready the next log at "now"
+      // Ready the next log at "now", following the clock again.
+      setEdited(false);
+      setNow(toLocalInputValue(new Date()));
     });
   }
 
@@ -115,7 +128,10 @@ export function LogAscentForm({
           name="timestamp"
           type="datetime-local"
           value={now}
-          onChange={(e) => setNow(e.target.value)}
+          onChange={(e) => {
+            setEdited(true);
+            setNow(e.target.value);
+          }}
         />
       </div>
 
