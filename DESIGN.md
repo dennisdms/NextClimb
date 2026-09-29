@@ -256,7 +256,10 @@ pill used as the discipline marker down the left of each history row.
   tape-dot's shape). 44px tall. Hover brightens the hairline and deepens the
   tint to at most 16% (deeper drops the label under 4.5:1); active, focus and
   disabled follow the primary button. On phones (<480px) the session heading
-  takes its own row and the button sits right of the meta line beneath it. Deliberately never solid, so it
+  takes its own row and the button sits right of the meta line beneath it.
+  The meta line leads with a ticking elapsed clock ("42:13", "1:02:05") in
+  Chalk 600 mono, then "Since 6:12 PM · 3 climbs" in Chalk Dim (the "Since"
+  part is dropped on phones so the line doesn't wrap beside the button). Deliberately never solid, so it
   never outshouts "Log ascent". Reads "Discard session" when there are no climbs.
 
 ### Chips

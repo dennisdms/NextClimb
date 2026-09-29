@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { StoredSession } from "@/repo/sessions";
 import { deleteSession, endSession, startSession } from "./actions";
-import { climbCount, formatSessionSpan, sessionDateFormat } from "./format";
+import { climbCount, formatElapsed, formatSessionSpan, sessionDateFormat } from "./format";
 import { useHydrated } from "./useHydrated";
 
 /**
@@ -61,6 +61,27 @@ export function StartSession() {
   );
 }
 
+/** The current time, re-read every second. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
+/** How long the session has been going, ticking every second. */
+function SessionTimer({ startedAt }: { startedAt: Date }) {
+  const now = useNow();
+  const elapsed = now - startedAt.getTime();
+  return (
+    <time className="session-timer" dateTime={`PT${Math.max(0, Math.floor(elapsed / 1000))}S`}>
+      {formatElapsed(elapsed)}
+    </time>
+  );
+}
+
 /** Heading of the session in progress, with the button that ends it. */
 export function ActiveSessionBar({ session, climbs }: { session: StoredSession; climbs: number }) {
   const hydrated = useHydrated();
@@ -71,7 +92,13 @@ export function ActiveSessionBar({ session, climbs }: { session: StoredSession; 
       <div className="session-bar-text">
         <h2 className="session-title">Session in progress</h2>
         <p className="session-meta">
-          {hydrated ? `${formatSessionSpan(session.startedAt, null)} · ${climbCount(climbs)}` : " "}
+          {hydrated ? (
+            <>
+              <SessionTimer startedAt={session.startedAt} />
+              <span className="session-since">{` · ${formatSessionSpan(session.startedAt, null)}`}</span>
+              {` · ${climbCount(climbs)}`}
+            </>
+          ) :" "}
         </p>
       </div>
       <button

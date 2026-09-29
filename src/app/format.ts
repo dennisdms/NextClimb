@@ -25,6 +25,15 @@ export function formatDuration(ms: number): string {
   return hours > 0 ? `${hours}h ${String(rest).padStart(2, "0")}m` : `${rest}m`;
 }
 
+/** "0:07", "42:13", "1:02:05" — a running clock for a session in progress. */
+export function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total / 60) % 60;
+  const seconds = String(total % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+}
+
 /** "6:12 PM – 8:40 PM · 2h 28m", or "Since 6:12 PM" for a session in progress. */
 export function formatSessionSpan(startedAt: Date, endedAt: Date | null): string {
   if (endedAt === null) return `Since ${timeFormat.format(startedAt)}`;

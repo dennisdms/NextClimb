@@ -716,6 +716,12 @@ input[type="datetime-local"]:hover {
   font-variant-numeric: tabular-nums;
   color: var(--chalk-dim);
 }
+/* The running clock leads the meta line in full chalk: the one value on it
+   that changes while you look. */
+.session-timer {
+  color: var(--chalk);
+  font-weight: 600;
+}
 .card-hint {
   margin: 0.35rem 0 1.25rem;
   color: var(--chalk-dim);
@@ -869,6 +875,10 @@ input[type="datetime-local"]:hover {
   }
   .session-bar .session-meta {
     flex: 1 1 auto;
+  }
+  /* The clock already says how long; the start time would wrap the line. */
+  .session-since {
+    display: none;
   }
 }
 
