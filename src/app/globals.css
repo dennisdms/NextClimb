@@ -716,12 +716,6 @@ input[type="datetime-local"]:hover {
   font-variant-numeric: tabular-nums;
   color: var(--chalk-dim);
 }
-/* The running clock leads the meta line in full chalk: the one value on it
-   that changes while you look. */
-.session-timer {
-  color: var(--chalk);
-  font-weight: 600;
-}
 .card-hint {
   margin: 0.35rem 0 1.25rem;
   color: var(--chalk-dim);
@@ -796,23 +790,105 @@ input[type="datetime-local"]:hover {
   transform: none;
 }
 
-/* Session in progress: heading and meta on the left, "End session" on the
-   right, divided from the log form below by a seam. */
-.session-bar {
+/* The session strip: a slim card above the log form. Its padding hugs "End
+   session" at the left, so the card is barely taller than the button (the
+   button's 8px corners sit concentric in the card's 12px), and the clocks
+   share the rest of the width equally. */
+.session-strip {
+  /* Each clock's side padding. */
+  --readout-pad: 0.75rem;
+  container-type: inline-size;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
+  gap: 0.75rem;
+  padding: 0.35rem;
 }
-.session-bar-text {
+.session-end {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  align-items: flex-start;
+  gap: 0.4rem;
+  flex: none;
+}
+
+/* The clocks: a mono label over a tabular figure, three abreast, sharing the
+   width to the right of the button. */
+.session-readout {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
   min-width: 0;
+  margin: 0;
+}
+.readout {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: var(--readout-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.readout dt {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--chalk-dim);
+}
+.readout dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--chalk);
+}
+.readout-session dd {
+  font-weight: 700;
+}
+.readout-none {
+  color: var(--chalk-faint);
+}
+/* Narrow strips (small phones): the clocks close up and the button drops
+   "session" — "End" and "Discard" still name the action. */
+@container (max-width: 359px) {
+  .session-readout {
+    --readout-pad: 0.5rem;
+  }
+  .readout dt {
+    letter-spacing: 0.04em;
+  }
+  .readout dd {
+    font-size: 1rem;
+  }
+  .session-strip .btn-end-session {
+    padding: 0 0.8rem 0 0.75rem;
+  }
+  .btn-end-session-noun {
+    display: none;
+  }
+}
+/* The narrowest strips (320px phones): the button is just its stop mark, a
+   44px square, so a "1:02:05" session and "SINCE LAST" still fit. */
+@container (max-width: 289px) {
+  .session-strip .btn-end-session {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+  .btn-end-session-label {
+    display: none;
+  }
+  .session-readout {
+    --readout-pad: 0.45rem;
+  }
 }
 
 /* "End session" — Warning Red, worn the matte way the grade chips wear their
@@ -860,35 +936,6 @@ input[type="datetime-local"]:hover {
   transform: none;
 }
 
-/* Phones: the heading and the button don't share one row, and letting the
-   button wrap on its own pushes the log form down. Instead the heading takes
-   the full width and the meta line shares the second row with the button. */
-@media (max-width: 479px) {
-  .session-bar {
-    row-gap: 0.25rem;
-  }
-  .session-bar-text {
-    display: contents;
-  }
-  .session-title {
-    flex-basis: 100%;
-  }
-  .session-bar .session-meta {
-    flex: 1 1 auto;
-  }
-  /* The clock already says how long; the start time would wrap the line. */
-  .session-since {
-    display: none;
-  }
-  /* The rest timers take their own row under the meta line and button. */
-  .session-pace {
-    order: 1;
-    flex-basis: 100%;
-  }
-  .session-bar .form-error {
-    order: 2;
-  }
-}
 
 /* The last session, under "Start session" on the Log page. */
 .last-session {

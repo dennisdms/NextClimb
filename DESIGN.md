@@ -250,21 +250,37 @@ pill used as the discipline marker down the left of each history row.
   matched to the stop square). Not green (teal is Sport's tape) and not steel
   (inert chrome). A faint top-light plus the soft drop; hover
   `brightness(1.04)`, active nudge, 55% disabled like the primary button.
-- **End session:** the stop control, top-right of the session bar. Warning Red
-  worn matte, like a grade badge: a 13% red tint on Concrete Well, a 45% red
-  hairline, red Archivo 700 text, and a 10px rounded-square "stop" mark (the
-  tape-dot's shape). 44px tall. Hover brightens the hairline and deepens the
-  tint to at most 16% (deeper drops the label under 4.5:1); active, focus and
-  disabled follow the primary button. On phones (<480px) the session heading
-  takes its own row and the button sits right of the meta line beneath it.
-  The meta line leads with a ticking elapsed clock ("42:13", "1:02:05") in
-  Chalk 600 mono, then "Since 6:12 PM · 3 climbs" in Chalk Dim (the "Since"
-  part is dropped on phones so the line doesn't wrap beside the button). From
-  the first climb a second meta line adds rest timing: "Since last 3:12" (the
-  clock in Chalk 600, ticking) and, from the second climb, "· Avg gap 4:05"
-  (the mean time between climbs, in Chalk Dim). It sits under the first meta
-  line, and on phones takes its own row below the button. Deliberately never solid, so it
-  never outshouts "Log ascent". Reads "Discard session" when there are no climbs.
+- **End session:** the stop control, at the left of the Session Strip.
+  Warning Red worn matte, like a grade badge: a 13% red tint on Concrete
+  Well, a 45% red hairline, red Archivo 700 text, and a 10px rounded-square
+  "stop" mark (the tape-dot's shape). 44px tall. Hover brightens the hairline
+  and deepens the tint to at most 16% (deeper drops the label under 4.5:1);
+  active, focus and disabled follow the primary button. Deliberately never
+  solid, so it never outshouts "Log ascent". Reads "Discard session" when
+  there are no climbs. Its accessible name is always the full phrase, even
+  when a narrow strip shortens the visible label.
+
+### Session Strip (signature)
+- A slim card at the top of the Log page during a session, above the log
+  card: End session at the left, then the session's three clocks across the
+  rest of the width. Its padding (0.35rem) hugs the 44px button, so the card
+  is barely taller than it and the button's 8px corners sit concentric in
+  the card's 12px.
+- The clocks, read between climbs to time the next one: **Elapsed** (the
+  session's running total), **Avg rest** (the mean time between climbs) and
+  **Rest** (the time since the last climb). "Rest" is the climber's own word
+  for the time between climbs, and Avg rest beside it makes "usual rest vs.
+  this rest" the comparison. Each is a mono uppercase label (0.6rem, Chalk
+  Dim) over a ticking mono tabular figure (1.1rem, Chalk; Elapsed in 700, the
+  others 500). They
+  sit three abreast with no dividers, each growing to share the width.
+- Every clock is always present. One with nothing to time yet (no climb, or
+  one climb for Avg rest) shows an em dash in Chalk Faint, so the first climbs
+  fill them in without moving anything.
+- The strip adapts to its own width (container queries), not the viewport's:
+  under 360px the figures drop to 1rem, the labels' tracking tightens and the
+  button reads just "End" / "Discard"; under 290px (320px phones) the button
+  is only its stop mark, a 44px square, so a "1:02:05" session still fits.
 
 ### Chips
 - **Grade badge:** The grade in the discipline's tape color on a faint tint of

@@ -6,7 +6,7 @@ import { climbPace } from "@/domain/session";
 import type { StoredAscent } from "@/repo/ascents";
 import type { StoredSession } from "@/repo/sessions";
 import { deleteSession, endSession, startSession } from "./actions";
-import { climbCount, formatElapsed, formatSessionSpan, sessionDateFormat } from "./format";
+import { climbCount, formatElapsed, sessionDateFormat } from "./format";
 import { useHydrated } from "./useHydrated";
 
 /**
@@ -81,55 +81,61 @@ function Clock({ ms, className }: { ms: number; className?: string }) {
     </time>
   );
 }
+/** A readout's value: the clock, or a dash while there is nothing to time yet. */
+function ReadoutValue({ ms }: { ms: number | null }) {
+  return ms === null ? <span className="readout-none">—</span> : <Clock ms={ms} />;
+}
 
 /**
- * Rest timing under the session meta line: how long since the last climb, and the
- * average time between climbs. Nothing before the first climb; the average
- * joins from the second.
+ * The session's three clocks, read between climbs to time the next one: the
+ * session's running total, the average gap between climbs, and the time since
+ * the last one. Every clock is always present,
+ * so the first climbs fill them in without moving anything.
  */
-function ClimbPaceLine({ ascents, now }: { ascents: StoredAscent[]; now: number }) {
+function SessionReadout({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
+  const hydrated = useHydrated();
+  const ticking = useNow();
+  const now = hydrated ? ticking : null;
   const { lastAt, averageGapMs } = climbPace(ascents);
-  if (lastAt === null) return null;
+  const restMs = now !== null && lastAt !== null ? now - lastAt.getTime() : null;
   return (
-    <p className="session-meta session-pace">
-      Since last <Clock ms={now - lastAt.getTime()} className="session-timer" />
-      {averageGapMs !== null ? (
-        <>
-          {" · Avg gap "}
-          <Clock ms={averageGapMs} />
-        </>
-      ) : null}
-    </p>
+    <dl className="session-readout">
+      <div className="readout readout-session">
+        <dt>Elapsed</dt>
+        <dd>
+          <ReadoutValue ms={now !== null ? now - session.startedAt.getTime() : null} />
+        </dd>
+      </div>
+      <div className="readout">
+        <dt>Avg rest</dt>
+        <dd>
+          <ReadoutValue ms={now !== null ? averageGapMs : null} />
+        </dd>
+      </div>
+      <div className="readout">
+        <dt>Rest</dt>
+        <dd>
+          <ReadoutValue ms={restMs} />
+        </dd>
+      </div>
+    </dl>
   );
 }
 
-/** Heading of the session in progress, with the button that ends it. */
-export function ActiveSessionBar({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
-  const hydrated = useHydrated();
-  const now = useNow();
+/** Ends the session in progress, or discards it (after confirmation) if it has no climbs. */
+function EndSessionButton({ session, climbs }: { session: StoredSession; climbs: number }) {
   const { pending, error, run } = useAction();
-  const climbs = ascents.length;
   const empty = climbs === 0;
+  const verb = empty ? "Discard" : "End";
   return (
-    <div className="session-bar">
-      <div className="session-bar-text">
-        <h2 className="session-title">Session in progress</h2>
-        <p className="session-meta">
-          {hydrated ? (
-            <>
-              <Clock ms={now - session.startedAt.getTime()} className="session-timer" />
-              <span className="session-since">{` · ${formatSessionSpan(session.startedAt, null)}`}</span>
-              {` · ${climbCount(climbs)}`}
-            </>
-          ) :" "}
-        </p>
-        {hydrated ? <ClimbPaceLine ascents={ascents} now={now} /> : null}
-      </div>
+    <div className="session-end">
       <button
         type="button"
         className="btn-end-session"
         disabled={pending}
         aria-busy={pending}
+        // The full name, for when narrow strips shorten or drop the visible label.
+        aria-label={`${verb} session`}
         onClick={() => {
           if (empty && !window.confirm("Discard this session? It has no climbs.")) return;
           run(() => endSession(session.id));
@@ -139,10 +145,33 @@ export function ActiveSessionBar({ session, ascents }: { session: StoredSession;
         <svg className="btn-end-session-mark" viewBox="0 0 10 10" aria-hidden="true">
           <rect width="10" height="10" rx="2.5" />
         </svg>
-        {pending ? (empty ? "Discarding…" : "Ending…") : empty ? "Discard session" : "End session"}
+        <span className="btn-end-session-label">
+          {pending ? (
+            empty ? "Discarding…" : "Ending…"
+          ) : (
+            <>
+              {verb}
+              <span className="btn-end-session-noun"> session</span>
+            </>
+          )}
+        </span>
       </button>
       <ActionError error={error} />
     </div>
+  );
+}
+
+/**
+ * The session in progress as a slim strip above the log form: the button that
+ * ends it, then its clocks across the rest of the width. No taller than the
+ * button.
+ */
+export function SessionStrip({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
+  return (
+    <section aria-label="Session in progress" className="card session-strip">
+      <EndSessionButton session={session} climbs={ascents.length} />
+      <SessionReadout session={session} ascents={ascents} />
+    </section>
   );
 }
 
