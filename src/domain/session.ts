@@ -93,3 +93,26 @@ export function summarizeSession(ascents: readonly Ascent[]): SessionSummary {
   }
   return { total: ascents.length, disciplines };
 }
+
+export type ClimbPace = {
+  /** When the latest climb was logged, or null before the first. */
+  lastAt: Date | null;
+  /** Mean gap between consecutive climbs, or null with fewer than two. */
+  averageGapMs: number | null;
+};
+
+/**
+ * The climbing pace of a session: its latest climb, and the average time
+ * between climbs. Consecutive gaps sum to last − first, so their mean is that
+ * span over the number of gaps; order and backdating don't matter.
+ */
+export function climbPace(ascents: readonly Pick<Ascent, "timestamp">[]): ClimbPace {
+  if (ascents.length === 0) return { lastAt: null, averageGapMs: null };
+  const times = ascents.map((a) => a.timestamp.getTime());
+  const first = Math.min(...times);
+  const last = Math.max(...times);
+  return {
+    lastAt: new Date(last),
+    averageGapMs: ascents.length < 2 ? null : (last - first) / (ascents.length - 1),
+  };
+}

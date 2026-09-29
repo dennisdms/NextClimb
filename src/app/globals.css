@@ -880,6 +880,14 @@ input[type="datetime-local"]:hover {
   .session-since {
     display: none;
   }
+  /* The rest timers take their own row under the meta line and button. */
+  .session-pace {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .session-bar .form-error {
+    order: 2;
+  }
 }
 
 /* The last session, under "Start session" on the Log page. */

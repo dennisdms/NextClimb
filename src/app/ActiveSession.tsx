@@ -24,7 +24,7 @@ export function ActiveSession({
   return (
     <>
       <section aria-label="Log an ascent" className="card">
-        <ActiveSessionBar session={session} climbs={ascents.length} />
+        <ActiveSessionBar session={session} ascents={ascents} />
         <LogAscentForm discipline={discipline} onDisciplineChange={setDiscipline} />
       </section>
       <SessionStats ascents={ascents} discipline={discipline} />

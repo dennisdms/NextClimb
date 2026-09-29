@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Ascent } from "@/domain/ascent";
 import type { Grade } from "@/domain/grades";
-import { fitBounds, groupIntoSessions, SESSION_GAP_MS, summarizeSession } from "@/domain/session";
+import { climbPace, fitBounds, groupIntoSessions, SESSION_GAP_MS, summarizeSession } from "@/domain/session";
 
 const at = (iso: string) => ({ timestamp: new Date(iso) });
 
@@ -75,5 +75,28 @@ describe("summarizeSession", () => {
 
   it("is empty for a session without climbs", () => {
     expect(summarizeSession([])).toEqual({ total: 0, disciplines: [] });
+  });
+});
+
+describe("climbPace", () => {
+  it("has nothing before the first climb", () => {
+    expect(climbPace([])).toEqual({ lastAt: null, averageGapMs: null });
+  });
+
+  it("has a last climb but no average after one", () => {
+    expect(climbPace([at("2026-08-01T18:00:00Z")])).toEqual({
+      lastAt: new Date("2026-08-01T18:00:00Z"),
+      averageGapMs: null,
+    });
+  });
+
+  it("averages the gaps between consecutive climbs, in any order", () => {
+    const pace = climbPace([
+      at("2026-08-01T18:10:00Z"),
+      at("2026-08-01T18:00:00Z"),
+      at("2026-08-01T18:04:00Z"),
+    ]);
+    expect(pace.lastAt).toEqual(new Date("2026-08-01T18:10:00Z"));
+    expect(pace.averageGapMs).toBe(5 * 60 * 1000);
   });
 });

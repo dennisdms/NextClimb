@@ -259,7 +259,11 @@ pill used as the discipline marker down the left of each history row.
   takes its own row and the button sits right of the meta line beneath it.
   The meta line leads with a ticking elapsed clock ("42:13", "1:02:05") in
   Chalk 600 mono, then "Since 6:12 PM · 3 climbs" in Chalk Dim (the "Since"
-  part is dropped on phones so the line doesn't wrap beside the button). Deliberately never solid, so it
+  part is dropped on phones so the line doesn't wrap beside the button). From
+  the first climb a second meta line adds rest timing: "Since last 3:12" (the
+  clock in Chalk 600, ticking) and, from the second climb, "· Avg gap 4:05"
+  (the mean time between climbs, in Chalk Dim). It sits under the first meta
+  line, and on phones takes its own row below the button. Deliberately never solid, so it
   never outshouts "Log ascent". Reads "Discard session" when there are no climbs.
 
 ### Chips

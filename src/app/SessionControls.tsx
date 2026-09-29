@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { climbPace } from "@/domain/session";
+import type { StoredAscent } from "@/repo/ascents";
 import type { StoredSession } from "@/repo/sessions";
 import { deleteSession, endSession, startSession } from "./actions";
 import { climbCount, formatElapsed, formatSessionSpan, sessionDateFormat } from "./format";
@@ -71,21 +73,42 @@ function useNow() {
   return now;
 }
 
-/** How long the session has been going, ticking every second. */
-function SessionTimer({ startedAt }: { startedAt: Date }) {
-  const now = useNow();
-  const elapsed = now - startedAt.getTime();
+/** A running clock ("42:13") for a span of `ms`. */
+function Clock({ ms, className }: { ms: number; className?: string }) {
   return (
-    <time className="session-timer" dateTime={`PT${Math.max(0, Math.floor(elapsed / 1000))}S`}>
-      {formatElapsed(elapsed)}
+    <time className={className} dateTime={`PT${Math.max(0, Math.floor(ms / 1000))}S`}>
+      {formatElapsed(ms)}
     </time>
   );
 }
 
+/**
+ * Rest timing under the session meta line: how long since the last climb, and the
+ * average time between climbs. Nothing before the first climb; the average
+ * joins from the second.
+ */
+function ClimbPaceLine({ ascents, now }: { ascents: StoredAscent[]; now: number }) {
+  const { lastAt, averageGapMs } = climbPace(ascents);
+  if (lastAt === null) return null;
+  return (
+    <p className="session-meta session-pace">
+      Since last <Clock ms={now - lastAt.getTime()} className="session-timer" />
+      {averageGapMs !== null ? (
+        <>
+          {" · Avg gap "}
+          <Clock ms={averageGapMs} />
+        </>
+      ) : null}
+    </p>
+  );
+}
+
 /** Heading of the session in progress, with the button that ends it. */
-export function ActiveSessionBar({ session, climbs }: { session: StoredSession; climbs: number }) {
+export function ActiveSessionBar({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
   const hydrated = useHydrated();
+  const now = useNow();
   const { pending, error, run } = useAction();
+  const climbs = ascents.length;
   const empty = climbs === 0;
   return (
     <div className="session-bar">
@@ -94,12 +117,13 @@ export function ActiveSessionBar({ session, climbs }: { session: StoredSession; 
         <p className="session-meta">
           {hydrated ? (
             <>
-              <SessionTimer startedAt={session.startedAt} />
+              <Clock ms={now - session.startedAt.getTime()} className="session-timer" />
               <span className="session-since">{` · ${formatSessionSpan(session.startedAt, null)}`}</span>
               {` · ${climbCount(climbs)}`}
             </>
           ) :" "}
         </p>
+        {hydrated ? <ClimbPaceLine ascents={ascents} now={now} /> : null}
       </div>
       <button
         type="button"
