@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Ascent } from "@/domain/ascent";
 import type { Grade } from "@/domain/grades";
-import { climbPace, fitBounds, groupIntoSessions, SESSION_GAP_MS, summarizeSession } from "@/domain/session";
+import {
+  climbPace,
+  fitBounds,
+  groupIntoSessions,
+  monthTotals,
+  restDays,
+  SESSION_GAP_MS,
+  summarizeSession,
+} from "@/domain/session";
 
 const at = (iso: string) => ({ timestamp: new Date(iso) });
 
@@ -98,5 +106,42 @@ describe("climbPace", () => {
     ]);
     expect(pace.lastAt).toEqual(new Date("2026-08-01T18:10:00Z"));
     expect(pace.averageGapMs).toBe(5 * 60 * 1000);
+  });
+});
+
+// Local-time constructors, so these hold in any timezone.
+const local = (month: number, day: number, hour: number, minute = 0) => new Date(2026, month - 1, day, hour, minute);
+
+describe("restDays", () => {
+  it("is 0 for a session earlier today", () => {
+    expect(restDays({ startedAt: local(10, 1, 9), endedAt: local(10, 1, 11) }, local(10, 1, 20))).toBe(0);
+  });
+
+  it("counts calendar days, not 24-hour spans", () => {
+    expect(restDays({ startedAt: local(9, 30, 21), endedAt: local(9, 30, 23) }, local(10, 1, 1))).toBe(1);
+    expect(restDays({ startedAt: local(9, 28, 18), endedAt: local(9, 28, 21) }, local(10, 1, 8))).toBe(3);
+  });
+
+  it("measures from the start of a session still open", () => {
+    expect(restDays({ startedAt: local(9, 29, 18), endedAt: null }, local(10, 1, 8))).toBe(2);
+  });
+});
+
+describe("monthTotals", () => {
+  it("totals only the ended sessions started in now's month", () => {
+    const totals = monthTotals(
+      [
+        { startedAt: local(9, 30, 18), endedAt: local(9, 30, 20), climbs: 9 }, // last month
+        { startedAt: local(10, 1, 9), endedAt: local(10, 1, 10, 30), climbs: 5 },
+        { startedAt: local(10, 3, 18), endedAt: local(10, 3, 19), climbs: 4 },
+        { startedAt: local(10, 4, 18), endedAt: null, climbs: 2 }, // in progress
+      ],
+      local(10, 4, 19),
+    );
+    expect(totals).toEqual({ sessions: 2, climbs: 9, durationMs: 150 * 60 * 1000 });
+  });
+
+  it("is all zero for an empty month", () => {
+    expect(monthTotals([], local(10, 1, 8))).toEqual({ sessions: 0, climbs: 0, durationMs: 0 });
   });
 });

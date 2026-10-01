@@ -116,3 +116,45 @@ export function climbPace(ascents: readonly Pick<Ascent, "timestamp">[]): ClimbP
     averageGapMs: ascents.length < 2 ? null : (last - first) / (ascents.length - 1),
   };
 }
+
+/** Local midnight at the start of `date`'s calendar day. */
+function startOfDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/**
+ * Rest days since a session: whole calendar days, in local time, between its
+ * end (its start while still open) and `now`. 0 means it was today; a session
+ * ending at 23:00 is 1 day ago at 01:00, because rest is counted in nights.
+ */
+export function restDays(session: Session, now: Date): number {
+  const last = session.endedAt ?? session.startedAt;
+  // Round, not floor: a DST day is 23 or 25 hours long.
+  return Math.max(0, Math.round((startOfDay(now) - startOfDay(last)) / 86_400_000));
+}
+
+export type MonthTotals = {
+  sessions: number;
+  climbs: number;
+  /** Total time on the wall: the sum of the sessions' lengths. */
+  durationMs: number;
+};
+
+/**
+ * The ended sessions that started in `now`'s local calendar month, totalled.
+ * A session in progress isn't counted until it ends.
+ */
+export function monthTotals(
+  sessions: readonly (Session & { climbs: number })[],
+  now: Date,
+): MonthTotals {
+  const totals: MonthTotals = { sessions: 0, climbs: 0, durationMs: 0 };
+  for (const s of sessions) {
+    if (s.endedAt === null) continue;
+    if (s.startedAt.getFullYear() !== now.getFullYear() || s.startedAt.getMonth() !== now.getMonth()) continue;
+    totals.sessions += 1;
+    totals.climbs += s.climbs;
+    totals.durationMs += s.endedAt.getTime() - s.startedAt.getTime();
+  }
+  return totals;
+}

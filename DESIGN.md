@@ -245,7 +245,8 @@ pill used as the discipline marker down the left of each history row.
 - **Hover / Focus:** `filter: brightness(1.06)` on hover; a 2px steel
   focus-visible ring. Active: a 1px downward nudge. Disabled: 55% opacity.
 - **Start session:** the play to End session's stop, and the only action on
-  the Log page between sessions. Full width, 52px tall, solid **Chalk** with
+  the Log page between sessions. Full width, 52px tall (60px with a 1.15rem
+  label on the Idle Log page, where it is the focal point), solid **Chalk** with
   near-black Archivo 700 text and a rounded "play" triangle (12×14, optically
   matched to the stop square). Not green (teal is Sport's tape) and not steel
   (inert chrome). A faint top-light plus the soft drop; hover
@@ -259,6 +260,24 @@ pill used as the discipline marker down the left of each history row.
   solid, so it never outshouts "Log ascent". Reads "Discard session" when
   there are no climbs. Its accessible name is always the full phrase, even
   when a narrow strip shortens the visible label.
+
+### Idle Log Page
+- The Log page between sessions has no card. Start session stands directly on
+  the wall at the vertical center of the free height (a `1fr auto 1fr` grid
+  that fills the page), in a centered column at most 420px wide.
+- Above it, centered: today's date (Archivo 600, Chalk Dim), then the rest
+  since the last session as a large Archivo 800 figure ("3 days", "1 day",
+  "Today"), with a Chalk Dim line beneath it ("since your last session" / "was
+  your last session"). Rest is counted in local calendar days.
+- Below it: the last session as one link. It has a mono label row ("Last session ·
+  Mon, Sep 28", with the year only when it isn't the current year, and a stroked
+  chevron) over a seam, then one Session-Stats-style row per discipline (tape strip,
+  discipline, climb count, TOP grade badge). After that comes this month's
+  totals: a mono month-name label over a seam, then Sessions · Climbs · On the
+  wall in the Session Strip's readout style.
+- Empty states: with no past session, only the date and the button show. The
+  month block is hidden until the month has an ended session, so it never
+  shows a row of zeros.
 
 ### Session Strip (signature)
 - A slim card at the top of the Log page during a session, above the log
