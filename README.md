@@ -16,7 +16,7 @@ pnpm db:seed      # optional: ~14 months of fake ascents (--reset to replace)
 pnpm dev          # http://localhost:3000
 ```
 
-Data can be backed up and restored from the History tab: **Export CSV** writes
+Data can be backed up and restored from the Settings tab: **Export CSV** writes
 every session and climb; **Import CSV** replaces all data with such a file (the
 older `timestamp,discipline,grade` export is accepted too, grouped into sessions
 by a 4h gap).

@@ -4,18 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /**
- * Top-level navigation between the log, the history, and the stats page. The
- * chart views (tickets 02–04) all hang off the app shell established in ticket 01, so
- * the nav lives in the shared layout and marks the current route with
- * `aria-current`.
+ * Top-level navigation between the log, the stats page (charts and session
+ * history), and settings. The nav lives in the shared layout and marks the
+ * current route with `aria-current`.
  */
 const LINKS = [
   { href: "/", label: "Log" },
-  { href: "/history", label: "History" },
   { href: "/stats", label: "Stats" },
+  { href: "/settings", label: "Settings" },
 ] as const;
 
-/** Exact match for Log; sub-routes (e.g. /history/12) keep their section lit. */
+/** Exact match for Log; sub-routes (e.g. /stats/sessions/12) keep their section lit. */
 function isCurrent(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }

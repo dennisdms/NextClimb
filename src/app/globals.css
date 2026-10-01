@@ -218,50 +218,6 @@ body::after {
   box-shadow: var(--shadow);
 }
 
-/* Sits above the history list, inside the History card — tight grouping with
-   the data it acts on, instead of floating between the two cards at full
-   inter-card rhythm. */
-.history-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.25rem 1.2rem;
-  margin-bottom: 0.75rem;
-}
-
-/* A quiet tertiary action, matched in weight to .history-undo/.history-delete
-   rather than a bordered button — it's a rare utility, not a second primary
-   action competing with "Log ascent". */
-.btn-export {
-  padding: 0.3rem 0;
-  border: none;
-  background: none;
-  border-radius: var(--radius-xs);
-  color: var(--chalk-faint);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
-}
-.btn-export:hover {
-  color: var(--chalk);
-  text-decoration-color: color-mix(in srgb, var(--chalk) 60%, transparent);
-}
-.btn-export:disabled {
-  cursor: progress;
-  opacity: 0.6;
-}
-.btn-export:focus-visible {
-  outline: 2px solid var(--steel);
-  outline-offset: 2px;
-}
-
 /* ---- Log form ---- */
 .log-form {
   display: flex;
@@ -1131,16 +1087,88 @@ input[type="datetime-local"]:hover {
   cursor: progress;
 }
 
-/* Import result, on its own line under the History toolbar's actions. */
-.toolbar-message {
-  flex-basis: 100%;
+/* ---- Settings ---- */
+/* Each option is its own full-width row: a raised concrete tile (the selected
+   nav tab's material) with a title, a one-line description beneath, and a glyph
+   for the kind of action at the right edge. */
+.setting-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-hi);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 237, 233, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  color: var(--chalk);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    border-color 0.15s ease;
+}
+.setting-row:hover {
+  filter: brightness(1.06);
+}
+.setting-row:active {
+  transform: translateY(1px);
+}
+.setting-row:disabled {
+  opacity: 0.55;
+  cursor: progress;
+  filter: none;
+}
+.setting-row:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 2px;
+}
+.setting-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.setting-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.setting-description {
+  color: var(--chalk-dim);
+  font-size: 0.88rem;
+}
+.setting-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--chalk-dim);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Import result, under the Import row. */
+.setting-message {
+  margin: 0.6rem 0 0;
   color: var(--chalk-dim);
   font-size: 0.9rem;
-  text-align: right;
 }
-.toolbar-message.history-error {
-  justify-content: flex-end;
+.setting-message.history-error {
   padding-bottom: 0;
   border-bottom: none;
 }

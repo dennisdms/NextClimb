@@ -1,8 +1,8 @@
 "use client";
 
 import type { StoredSession } from "@/repo/sessions";
-import { formatSessionSpan, sessionDateFormat } from "../../format";
-import { useHydrated } from "../../useHydrated";
+import { formatSessionSpan, sessionDateFormat } from "../../../format";
+import { useHydrated } from "../../../useHydrated";
 
 /** The session's date as the page heading, with its time span beneath. */
 export function SessionHeading({ session }: { session: StoredSession }) {

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { getSession } from "@/repo/sessions";
-import { AscentList } from "../../AscentList";
-import { DeleteSessionButton } from "../../SessionControls";
-import { PastSessionStats } from "../../SessionStats";
+import { AscentList } from "../../../AscentList";
+import { DeleteSessionButton } from "../../../SessionControls";
+import { PastSessionStats } from "../../../SessionStats";
 import { SessionHeading } from "./SessionHeading";
 
 // Always read fresh from the database; this page reflects live data.
@@ -19,13 +19,13 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   const session = /^\d+$/.test(id) ? getSession(db, Number(id)) : null;
   // A missing session is most likely one just deleted from this very page, so
   // send the viewer back to the list rather than to a 404.
-  if (!session) redirect("/history");
+  if (!session) redirect("/stats");
 
   return (
     <>
       <section aria-labelledby="session-heading" className="card">
-        <Link href="/history" className="back-link">
-          ‹ History
+        <Link href="/stats" className="back-link">
+          ‹ Stats
         </Link>
         <SessionHeading session={session} />
         <DeleteSessionButton session={session} climbs={session.ascents.length} />

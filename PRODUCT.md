@@ -41,10 +41,11 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
 - **Grades are discipline-specific and ordered.** Bouldering uses the V-scale
   (V0–V17); Sport and Top-rope use YDS (5.6–5.15d). Ordering is first-class so
   progress can be charted; a grade only exists if it is in its scale's catalog.
-- **Five surfaces**, reached from a persistent nav: Log (the form), History
-  (ascent list with delete/undo and CSV export), Pyramid
-  (ascents per grade), Progress (hardest send per period), Volume (ascents per
-  period). Charts filter by discipline and time window.
+- **Three tabs** in a persistent nav: Log (the form and the session in
+  progress), Stats (Pyramid — ascents per grade, Progress — hardest send per
+  period, Volume — ascents per period, then the session history with per-session
+  detail and delete/undo), and Settings (CSV import/export). Charts filter by
+  discipline and time window.
 - **Self-hosted, single instance.** SQLite on a persistent volume (ADR-0002);
   the whole dataset is one person's and small enough to reduce in memory.
 

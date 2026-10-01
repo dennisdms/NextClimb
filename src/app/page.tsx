@@ -29,7 +29,7 @@ export default function Home() {
         <p className="card-hint">Start a session to log your climbs.</p>
         <StartSession />
         {last ? (
-          <Link href={`/history/${last.id}`} className="last-session">
+          <Link href={`/stats/sessions/${last.id}`} className="last-session">
             <span className="last-session-label">Last session</span>
             <SessionSummaryLine session={last} />
           </Link>

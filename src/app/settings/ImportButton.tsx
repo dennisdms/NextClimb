@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, useRef, useState, useTransition } from "react";
 import { importCsv } from "../actions";
+import { SettingRowContent } from "./SettingRow";
 
 /**
  * Restores data from a CSV made by "Export CSV" (or the older, pre-sessions
@@ -55,14 +56,18 @@ export function ImportButton({ sessionCount }: { sessionCount: number }) {
       />
       <button
         type="button"
-        className="btn-export"
+        className="setting-row"
         disabled={pending}
         onClick={() => input.current?.click()}
       >
-        {pending ? "Importing…" : "Import CSV"}
+        <SettingRowContent
+          title={pending ? "Importing…" : "Import CSV"}
+          description="Replace all sessions and climbs with a backup."
+          icon="upload"
+        />
       </button>
       {message ? (
-        <p className={message.error ? "history-error toolbar-message" : "toolbar-message"} role="status">
+        <p className={message.error ? "history-error setting-message" : "setting-message"} role="status">
           {message.text}
         </p>
       ) : null}

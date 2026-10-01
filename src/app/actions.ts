@@ -29,12 +29,12 @@ export type ImportResult = { ok: true; sessions: number; ascents: number } | { o
 /**
  * Every page that derives from sessions or ascents, so a write keeps all of them
  * in sync rather than just the page the action happened to be called from. The
- * "layout" revalidation of /history covers every /history/[id] detail page.
+ * "layout" revalidation of /stats covers every /stats/sessions/[id] detail page.
  */
 function revalidateAscentPages() {
   revalidatePath("/");
-  revalidatePath("/history", "layout");
-  revalidatePath("/stats");
+  revalidatePath("/stats", "layout");
+  revalidatePath("/settings");
 }
 
 /** Start a session now (or keep the one already in progress). */

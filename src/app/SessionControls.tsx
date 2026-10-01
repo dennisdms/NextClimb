@@ -188,7 +188,7 @@ export function DeleteSessionButton({ session, climbs }: { session: StoredSessio
         onClick={() => {
           const when = sessionDateFormat.format(session.startedAt);
           if (!window.confirm(`Delete the session from ${when} and its ${climbCount(climbs)}? This can't be undone.`)) return;
-          run(() => deleteSession(session.id), () => router.push("/history"));
+          run(() => deleteSession(session.id), () => router.push("/stats"));
         }}
       >
         {pending ? "Deleting…" : "Delete session"}
