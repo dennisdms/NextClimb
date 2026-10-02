@@ -251,7 +251,7 @@ pill used as the discipline marker down the left of each history row.
   matched to the stop square). Not green (teal is Sport's tape) and not steel
   (inert chrome). A faint top-light plus the soft drop; hover
   `brightness(1.04)`, active nudge, 55% disabled like the primary button.
-- **End session:** the stop control, at the left of the Session Strip.
+- **End session:** the stop control, at the right of the Session Strip (the thumb side).
   Warning Red worn matte, like a grade badge: a 13% red tint on Concrete
   Well, a 45% red hairline, red Archivo 700 text, and a 10px rounded-square
   "stop" mark (the tape-dot's shape). 44px tall. Hover brightens the hairline
@@ -280,26 +280,30 @@ pill used as the discipline marker down the left of each history row.
   shows a row of zeros.
 
 ### Session Strip (signature)
-- A slim card at the top of the Log page during a session, above the log
-  card: End session at the left, then the session's three clocks across the
-  rest of the width. Its padding (0.35rem) hugs the 44px button, so the card
-  is barely taller than it and the button's 8px corners sit concentric in
-  the card's 12px.
-- The clocks, read between climbs to time the next one: **Elapsed** (the
-  session's running total), **Avg rest** (the mean time between climbs) and
-  **Rest** (the time since the last climb). "Rest" is the climber's own word
-  for the time between climbs, and Avg rest beside it makes "usual rest vs.
-  this rest" the comparison. Each is a mono uppercase label (0.6rem, Chalk
-  Dim) over a ticking mono tabular figure (1.1rem, Chalk; Elapsed in 700, the
-  others 500). They
-  sit three abreast with no dividers, each growing to share the width.
-- Every clock is always present. One with nothing to time yet (no climb, or
-  one climb for Avg rest) shows an em dash in Chalk Faint, so the first climbs
-  fill them in without moving anything.
-- The strip adapts to its own width (container queries), not the viewport's:
-  under 360px the figures drop to 1rem, the labels' tracking tightens and the
-  button reads just "End" / "Discard"; under 290px (320px phones) the button
-  is only its stop mark, a 44px square, so a "1:02:05" session still fits.
+- The header band of the log card during a session, so the readouts and the
+  form read as one object. It runs edge to edge across the card's top as a
+  recessed Concrete Well band with a seam below it: four readouts across the
+  width, then End session at the right, where a right thumb reaches it. Its
+  padding (0.35rem) hugs the 44px button, so the band is barely taller than it
+  and the button's 8px corners sit concentric in the card's 12px.
+- The readouts: **Climbs** (the session's total across all disciplines, which
+  is the only count on the Log page) and then the clocks read between climbs to
+  time the next one: **Elapsed** (the session's running total), **Avg rest** (the mean time
+  between climbs) and **Rest** (the time since the last climb). "Rest" is the
+  climber's own word for the time between climbs, and Avg rest beside it makes
+  "usual rest vs. this rest" the comparison. Each is a mono uppercase label
+  (0.6rem, Chalk Dim) over a mono tabular figure (1.1rem, Chalk; Elapsed in
+  700, the others 500). They sit four abreast with no dividers, each growing
+  to share the width.
+- Every readout is always present. Climbs starts at 0. A clock with nothing to
+  time yet (no climb, or one climb for Avg rest) shows an em dash in Chalk
+  Faint, so the first climbs fill them in without moving anything.
+- The strip adapts to its own width (container queries), not the viewport's.
+  Under 360px (any phone) the figures drop to 1rem, the readouts close up
+  (0.3rem sides), the labels' tracking tightens and the button reads just
+  "End" / "Discard". Under 290px (320px phones) the button is only its stop
+  mark, a 44px square, and the figures drop to 0.9rem, so a long session
+  ("40 · 2:14:09 · 4:12 · 18:40") still fits with clear gaps.
 
 ### Chips
 - **Grade badge:** The grade in the discipline's tape color on a faint tint of
@@ -344,14 +348,27 @@ pill used as the discipline marker down the left of each history row.
   re-logs the ascent. The Undo link is **steel**, not a tape color — it is UI
   chrome, not a discipline (per the Tape Code Rule).
 
+### So Far (Log page, during a session)
+- The second of the Log page's two panels, under the log card: one untitled
+  card (accessible name "Session so far") holding the session record, divided
+  by seams. It has no heading or total, because the Session Strip above
+  carries the climb count.
+- **Pyramid** and **Climbs:** the session pyramid
+  and the session's climbs (newest first, History Rows showing the time only)
+  for the picked discipline. The labels don't name the discipline, because the
+  picker's selected option above already does. Switching the picker shows another discipline's
+  climbs, so every climb stays reachable. A discipline not yet climbed shows
+  just "No sport climbs yet." The list stays mounted when the last climb is
+  removed, so its Undo survives, and its Undo rows follow the same filter.
+- Section labels are mono 0.68rem in Chalk Dim, quiet signage over each section.
+  With no climbs the card holds only "No climbs yet — log your first one
+  above."
+
 ### Session Stats
-- One card, shared by the Log page (live, under the log form) and a past
-  session's page. Titled "Stats" in widget-title signage. It shows **one
-  discipline at a time**, because grades only compare within a discipline.
-- On the Log page, the log form's Discipline Picker drives it: picking Sport
-  to log also shows Sport's stats. On a past session's page, the same tape
-  picker sits at the top of the card. Both open on the latest climb's
-  discipline.
+- A card on a past session's page, titled "Stats" in widget-title signage. It
+  shows **one discipline at a time**, because grades only compare within a
+  discipline. A tape picker sits at the top of the card and opens on the
+  latest climb's discipline.
 - Content: a History-Row-style line (tape strip, discipline, climb count, and a
   mono "TOP" label before the grade badge). Then, below a seam, a "Pyramid"
   subtitle and the Stats page's pyramid over just this session, without its own

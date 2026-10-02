@@ -7,11 +7,11 @@ import {
   useTransition,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { disciplineLabel } from "@/domain/discipline";
+import { type Discipline, disciplineLabel } from "@/domain/discipline";
 import type { Session } from "@/domain/session";
 import type { StoredAscent } from "@/repo/ascents";
 import { deleteAscent, restoreAscent } from "./actions";
-import { dateTimeFormat } from "./format";
+import { dateTimeFormat, timeFormat } from "./format";
 import { useHydrated } from "./useHydrated";
 
 // How long a deleted row offers "Undo" before it's gone for good.
@@ -38,9 +38,18 @@ type PendingDelete = { ascent: StoredAscent; session: Session };
 export function AscentList({
   ascents,
   emptyMessage,
+  timeOnly = false,
+  discipline,
 }: {
   ascents: StoredAscent[];
   emptyMessage: string;
+  /** Show each climb's time without its date, for a list that is all one day. */
+  timeOnly?: boolean;
+  /**
+   * Show only this discipline's climbs. Filtered here rather than by the
+   * caller so "Deleted · Undo" rows follow the same filter.
+   */
+  discipline?: Discipline;
 }) {
   const [pendingDeletes, setPendingDeletes] = useState<Map<number, PendingDelete>>(
     new Map(),
@@ -148,10 +157,11 @@ export function AscentList({
     });
   }
 
+  const shown = (ascent: StoredAscent) => discipline === undefined || ascent.discipline === discipline;
   const items = [
-    ...ascents.map((ascent) => ({ deleted: false as const, ascent })),
+    ...ascents.filter(shown).map((ascent) => ({ deleted: false as const, ascent })),
     ...Array.from(pendingDeletes.values())
-      .filter(({ ascent }) => !ascents.some((a) => a.id === ascent.id))
+      .filter(({ ascent }) => shown(ascent) && !ascents.some((a) => a.id === ascent.id))
       .map(({ ascent }) => ({ deleted: true as const, ascent })),
   ].sort((a, b) => {
     const byTime = b.ascent.timestamp.getTime() - a.ascent.timestamp.getTime();
@@ -201,6 +211,7 @@ export function AscentList({
               <HistoryRow
                 key={ascent.id}
                 ascent={ascent}
+                timeOnly={timeOnly}
                 busy={busyIds.has(ascent.id)}
                 isOpen={openSwipeId === ascent.id}
                 onOpenChange={(open) =>
@@ -227,12 +238,14 @@ export function AscentList({
  */
 function HistoryRow({
   ascent,
+  timeOnly,
   busy,
   isOpen,
   onOpenChange,
   onDelete,
 }: {
   ascent: StoredAscent;
+  timeOnly: boolean;
   busy: boolean;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -319,7 +332,7 @@ function HistoryRow({
   }
 
   // Null until hydrated — see useHydrated. The label drops the time until then.
-  const when = hydrated ? dateTimeFormat.format(ascent.timestamp) : null;
+  const when = hydrated ? (timeOnly ? timeFormat : dateTimeFormat).format(ascent.timestamp) : null;
   const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent${when ? ` from ${when}` : ""}`;
 
   return (

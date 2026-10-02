@@ -744,10 +744,10 @@ input[type="datetime-local"]:hover {
   transform: none;
 }
 
-/* The session strip: a slim card above the log form. Its padding hugs "End
-   session" at the left, so the card is barely taller than the button (the
-   button's 8px corners sit concentric in the card's 12px), and the clocks
-   share the rest of the width equally. */
+/* The session strip: a recessed band heading the log card. Its padding hugs
+   "End session" at the right (the thumb side), so the band is barely taller than the button
+   (the button's 8px corners sit concentric in the card's 12px), and the
+   clocks share the rest of the width equally. */
 .session-strip {
   /* Each clock's side padding. */
   --readout-pad: 0.75rem;
@@ -757,10 +757,40 @@ input[type="datetime-local"]:hover {
   gap: 0.75rem;
   padding: 0.35rem;
 }
+
+/* The log card, headed by the session strip: the strip runs edge to edge
+   across the card's top as a well, a seam below it, so the clocks and the
+   form read as one object. */
+.session-panel {
+  overflow: clip;
+}
+.session-panel .session-strip {
+  margin: -1.35rem -1.25rem 1.35rem;
+  background: var(--wall-2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- The session so far ----
+   One record under the log card: a chip per discipline climbed, the pyramid
+   for the discipline being logged, then every climb, divided by seams. */
+/* The first section opens the card, so it needs no seam. */
+.so-far > .so-far-section:first-child > .so-far-subtitle {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+.so-far .so-far-subtitle {
+  color: var(--chalk-dim);
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+.so-far-section .empty {
+  padding: 0.5rem 0 0.25rem;
+}
 .session-end {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 0.4rem;
   flex: none;
 }
@@ -814,7 +844,7 @@ input[type="datetime-local"]:hover {
    "session" — "End" and "Discard" still name the action. */
 @container (max-width: 359px) {
   .session-readout {
-    --readout-pad: 0.5rem;
+    --readout-pad: 0.3rem;
   }
   .readout dt {
     letter-spacing: 0.04em;
@@ -830,7 +860,8 @@ input[type="datetime-local"]:hover {
   }
 }
 /* The narrowest strips (320px phones): the button is just its stop mark, a
-   44px square, so a "1:02:05" session and "SINCE LAST" still fit. */
+   44px square, and the figures step down, so a "2:14:09" session still fits
+   beside the climb count and the rests. */
 @container (max-width: 289px) {
   .session-strip .btn-end-session {
     justify-content: center;
@@ -841,7 +872,10 @@ input[type="datetime-local"]:hover {
     display: none;
   }
   .session-readout {
-    --readout-pad: 0.45rem;
+    --readout-pad: 0.25rem;
+  }
+  .readout dd {
+    font-size: 0.9rem;
   }
 }
 

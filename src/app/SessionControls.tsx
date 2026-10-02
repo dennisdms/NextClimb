@@ -87,10 +87,11 @@ function ReadoutValue({ ms }: { ms: number | null }) {
 }
 
 /**
- * The session's three clocks, read between climbs to time the next one: the
- * session's running total, the average gap between climbs, and the time since
- * the last one. Every clock is always present,
- * so the first climbs fill them in without moving anything.
+ * The session's count and clocks: how many climbs so far, then the three
+ * clocks read between climbs to time the next one — the session's running
+ * total, the average gap between climbs, and the time since the last one.
+ * Every readout is always present, so the first climbs fill them in without
+ * moving anything.
  */
 function SessionReadout({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
   const hydrated = useHydrated();
@@ -100,6 +101,10 @@ function SessionReadout({ session, ascents }: { session: StoredSession; ascents:
   const restMs = now !== null && lastAt !== null ? now - lastAt.getTime() : null;
   return (
     <dl className="session-readout">
+      <div className="readout readout-climbs">
+        <dt>Climbs</dt>
+        <dd>{ascents.length}</dd>
+      </div>
       <div className="readout readout-session">
         <dt>Elapsed</dt>
         <dd>
@@ -162,15 +167,15 @@ function EndSessionButton({ session, climbs }: { session: StoredSession; climbs:
 }
 
 /**
- * The session in progress as a slim strip above the log form: the button that
- * ends it, then its clocks across the rest of the width. No taller than the
- * button.
+ * The session in progress as a slim band heading the log card: its clocks
+ * across the width, then the button that ends it at the right, under the
+ * thumb of a right hand. No taller than the button.
  */
 export function SessionStrip({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
   return (
-    <section aria-label="Session in progress" className="card session-strip">
-      <EndSessionButton session={session} climbs={ascents.length} />
+    <section aria-label="Session in progress" className="session-strip">
       <SessionReadout session={session} ascents={ascents} />
+      <EndSessionButton session={session} climbs={ascents.length} />
     </section>
   );
 }
