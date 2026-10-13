@@ -6,7 +6,7 @@ on:
       - main
     # Avoid retriggering: the deploy step below commits back to main, touching only this.
     paths-ignore:
-      - 'clusters/**'
+      - 'k8s/**'
 
 jobs:
   build-and-deploy:
@@ -19,7 +19,7 @@ jobs:
         env:
           REGISTRY: gitea.tailde7673.ts.net
           IMAGE: dschimtzek/rockclimbing-tracker
-          DEPLOY_MANIFEST: clusters/homelab/apps/rockclimbing-tracker/deployment.yaml
+          DEPLOY_MANIFEST: k8s/deployment.yaml
         run: |
           set -eu
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
