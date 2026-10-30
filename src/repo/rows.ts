@@ -1,7 +1,7 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import type { AscentRow, SessionRow } from "@/db/schema";
+import type { ClimbRow, SessionRow } from "@/db/schema";
 import * as schema from "@/db/schema";
-import type { Ascent } from "@/domain/ascent";
+import type { Climb } from "@/domain/climb";
 import type { Discipline } from "@/domain/discipline";
 import type { Grade } from "@/domain/grades";
 import type { Session } from "@/domain/session";
@@ -16,16 +16,22 @@ export type Db = BetterSQLite3Database<typeof schema>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Conn = Db | Tx;
 
-/** A persisted Ascent: the domain value plus its row id and session. */
-export type StoredAscent = Ascent & { id: number; sessionId: number };
+/** A persisted Climb: the domain value plus its row id and session. */
+export type StoredClimb = Climb & { id: number; sessionId: number };
 
 /** A persisted Session: the domain value plus its row id. */
 export type StoredSession = Session & { id: number };
 
-/** A session with its ascents, newest ascent first. */
-export type StoredSessionWithAscents = StoredSession & { ascents: StoredAscent[] };
+/** A session with its climbs, newest climb first. */
+export type StoredSessionWithClimbs = StoredSession & { climbs: StoredClimb[] };
 
-export function toStoredAscent(row: AscentRow): StoredAscent {
+/** A Climb's own fields, as written to a `climbs` row. */
+export function climbValues(climb: Climb): Climb {
+  const { timestamp, discipline, grade, outcome } = climb;
+  return { timestamp, discipline, grade, outcome };
+}
+
+export function toStoredClimb(row: ClimbRow): StoredClimb {
   return {
     id: row.id,
     sessionId: row.sessionId,
@@ -34,6 +40,7 @@ export function toStoredAscent(row: AscentRow): StoredAscent {
     // path guards them), so it is safe to restore their domain types here.
     discipline: row.discipline as Discipline,
     grade: row.grade as Grade,
+    outcome: row.outcome,
   };
 }
 

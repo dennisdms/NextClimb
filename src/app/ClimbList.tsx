@@ -8,10 +8,12 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { type Discipline, disciplineLabel } from "@/domain/discipline";
+import { outcomeLabel } from "@/domain/outcome";
 import type { Session } from "@/domain/session";
-import type { StoredAscent } from "@/repo/ascents";
-import { deleteAscent, restoreAscent } from "./actions";
+import type { StoredClimb } from "@/repo/climbs";
+import { deleteClimb, restoreClimb } from "./actions";
 import { dateTimeFormat, timeFormat } from "./format";
+import { OutcomeTile } from "./OutcomeIcon";
 import { useHydrated } from "./useHydrated";
 
 // How long a deleted row offers "Undo" before it's gone for good.
@@ -21,27 +23,27 @@ const UNDO_WINDOW_MS = 5000;
 // the open/close threshold (past halfway snaps open, short of it snaps shut).
 const SWIPE_REVEAL_PX = 88;
 
-/** A deleted ascent awaiting possible undo, with its session as it was. */
-type PendingDelete = { ascent: StoredAscent; session: Session };
+/** A deleted climb awaiting possible undo, with its session as it was. */
+type PendingDelete = { climb: StoredClimb; session: Session };
 
 /**
  * Renders a list of climbs (one session's, on the Log and session detail
  * pages) and owns delete/undo. Deleting is not a soft delete: the server row
  * is removed immediately (its session stays, even if that leaves it empty;
- * only ending an empty active session discards it). "Undo" restores the ascent under its original id, recreating
+ * only ending an empty active session discards it). "Undo" restores the climb under its original id, recreating
  * the session from the snapshot the delete returned if needed.
  *
  * Rows the server already deleted are kept visible here as a "Deleted · Undo"
- * placeholder for `UNDO_WINDOW_MS`, since the server's `ascents` prop stops
+ * placeholder for `UNDO_WINDOW_MS`, since the server's `climbs` prop stops
  * including them the moment the delete revalidates.
  */
-export function AscentList({
-  ascents,
+export function ClimbList({
+  climbs,
   emptyMessage,
   timeOnly = false,
   discipline,
 }: {
-  ascents: StoredAscent[];
+  climbs: StoredClimb[];
   emptyMessage: string;
   /** Show each climb's time without its date, for a list that is all one day. */
   timeOnly?: boolean;
@@ -74,7 +76,7 @@ export function AscentList({
 
   // Move focus to the just-deleted row's Undo button, once it exists. The
   // ref isn't necessarily there on the first render after the delete: the
-  // server's `ascents` prop (and so the deleted-placeholder branch below)
+  // server's `climbs` prop (and so the deleted-placeholder branch below)
   // only catches up once the action's revalidation lands, which can be a
   // render later. Keep retrying on every render until the button shows up.
   useEffect(() => {
@@ -94,78 +96,78 @@ export function AscentList({
     });
   }
 
-  function handleDelete(ascent: StoredAscent) {
-    if (busyIds.has(ascent.id) || pendingDeletes.has(ascent.id)) return;
+  function handleDelete(climb: StoredClimb) {
+    if (busyIds.has(climb.id) || pendingDeletes.has(climb.id)) return;
     setErrorMessage(null);
-    setBusy(ascent.id, true);
+    setBusy(climb.id, true);
     startTransition(async () => {
       try {
-        const result = await deleteAscent(ascent.id);
+        const result = await deleteClimb(climb.id);
         if (!result.ok) {
           setErrorMessage(result.error);
           return;
         }
-        setOpenSwipeId((prev) => (prev === ascent.id ? null : prev));
+        setOpenSwipeId((prev) => (prev === climb.id ? null : prev));
         // Already gone on the server (e.g. deleted in another tab): nothing to undo.
         if (result.session === null) return;
-        const pending = { ascent, session: result.session };
-        setPendingDeletes((prev) => new Map(prev).set(ascent.id, pending));
-        setFocusTargetId(ascent.id);
+        const pending = { climb, session: result.session };
+        setPendingDeletes((prev) => new Map(prev).set(climb.id, pending));
+        setFocusTargetId(climb.id);
         const timer = setTimeout(() => {
           setPendingDeletes((prev) => {
             const next = new Map(prev);
-            next.delete(ascent.id);
+            next.delete(climb.id);
             return next;
           });
-          timers.current.delete(ascent.id);
+          timers.current.delete(climb.id);
         }, UNDO_WINDOW_MS);
-        timers.current.set(ascent.id, timer);
+        timers.current.set(climb.id, timer);
       } catch {
         setErrorMessage("Couldn't delete — check your connection and try again.");
       } finally {
-        setBusy(ascent.id, false);
+        setBusy(climb.id, false);
       }
     });
   }
 
-  function handleUndo({ ascent, session }: PendingDelete) {
-    if (busyIds.has(ascent.id)) return;
-    const timer = timers.current.get(ascent.id);
+  function handleUndo({ climb, session }: PendingDelete) {
+    if (busyIds.has(climb.id)) return;
+    const timer = timers.current.get(climb.id);
     if (timer) {
       clearTimeout(timer);
-      timers.current.delete(ascent.id);
+      timers.current.delete(climb.id);
     }
     setErrorMessage(null);
-    setBusy(ascent.id, true);
+    setBusy(climb.id, true);
     startTransition(async () => {
       try {
-        const result = await restoreAscent(ascent, session);
+        const result = await restoreClimb(climb, session);
         if (!result.ok) {
           setErrorMessage(result.error);
           return;
         }
         setPendingDeletes((prev) => {
           const next = new Map(prev);
-          next.delete(ascent.id);
+          next.delete(climb.id);
           return next;
         });
       } catch {
         setErrorMessage("Couldn't restore — check your connection and try again.");
       } finally {
-        setBusy(ascent.id, false);
+        setBusy(climb.id, false);
       }
     });
   }
 
-  const shown = (ascent: StoredAscent) => discipline === undefined || ascent.discipline === discipline;
+  const shown = (climb: StoredClimb) => discipline === undefined || climb.discipline === discipline;
   const items = [
-    ...ascents.filter(shown).map((ascent) => ({ deleted: false as const, ascent })),
+    ...climbs.filter(shown).map((climb) => ({ deleted: false as const, climb })),
     ...Array.from(pendingDeletes.values())
-      .filter(({ ascent }) => shown(ascent) && !ascents.some((a) => a.id === ascent.id))
-      .map(({ ascent }) => ({ deleted: true as const, ascent })),
+      .filter(({ climb }) => shown(climb) && !climbs.some((c) => c.id === climb.id))
+      .map(({ climb }) => ({ deleted: true as const, climb })),
   ].sort((a, b) => {
-    const byTime = b.ascent.timestamp.getTime() - a.ascent.timestamp.getTime();
-    return byTime !== 0 ? byTime : b.ascent.id - a.ascent.id;
+    const byTime = b.climb.timestamp.getTime() - a.climb.timestamp.getTime();
+    return byTime !== 0 ? byTime : b.climb.id - a.climb.id;
   });
 
   return (
@@ -180,42 +182,43 @@ export function AscentList({
         <p className="empty">{emptyMessage}</p>
       ) : (
         <ol className="history">
-          {items.map(({ deleted, ascent }) =>
+          {items.map(({ deleted, climb }) =>
             deleted ? (
               <li
-                key={ascent.id}
+                key={climb.id}
                 className="history-row history-row-deleted"
-                data-discipline={ascent.discipline}
+                data-discipline={climb.discipline}
+                data-outcome={climb.outcome}
               >
-                <span className="history-tape" aria-hidden="true" />
+                <OutcomeTile outcome={climb.outcome} />
                 <span className="history-deleted-msg">
                   Deleted
                   <button
                     type="button"
                     className="history-undo"
                     ref={(el) => {
-                      if (el) undoRefs.current.set(ascent.id, el);
-                      else undoRefs.current.delete(ascent.id);
+                      if (el) undoRefs.current.set(climb.id, el);
+                      else undoRefs.current.delete(climb.id);
                     }}
-                    disabled={busyIds.has(ascent.id)}
+                    disabled={busyIds.has(climb.id)}
                     onClick={() => {
-                      const pending = pendingDeletes.get(ascent.id);
+                      const pending = pendingDeletes.get(climb.id);
                       if (pending) handleUndo(pending);
                     }}
                   >
-                    {busyIds.has(ascent.id) ? "Restoring…" : "Undo"}
+                    {busyIds.has(climb.id) ? "Restoring…" : "Undo"}
                   </button>
                 </span>
               </li>
             ) : (
               <HistoryRow
-                key={ascent.id}
-                ascent={ascent}
+                key={climb.id}
+                climb={climb}
                 timeOnly={timeOnly}
-                busy={busyIds.has(ascent.id)}
-                isOpen={openSwipeId === ascent.id}
+                busy={busyIds.has(climb.id)}
+                isOpen={openSwipeId === climb.id}
                 onOpenChange={(open) =>
-                  setOpenSwipeId(open ? ascent.id : null)
+                  setOpenSwipeId(open ? climb.id : null)
                 }
                 onDelete={handleDelete}
               />
@@ -237,19 +240,19 @@ export function AscentList({
  * without deleting anything.
  */
 function HistoryRow({
-  ascent,
+  climb,
   timeOnly,
   busy,
   isOpen,
   onOpenChange,
   onDelete,
 }: {
-  ascent: StoredAscent;
+  climb: StoredClimb;
   timeOnly: boolean;
   busy: boolean;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onDelete: (ascent: StoredAscent) => void;
+  onDelete: (climb: StoredClimb) => void;
 }) {
   const rowRef = useRef<HTMLLIElement>(null);
   const hydrated = useHydrated();
@@ -332,14 +335,15 @@ function HistoryRow({
   }
 
   // Null until hydrated — see useHydrated. The label drops the time until then.
-  const when = hydrated ? (timeOnly ? timeFormat : dateTimeFormat).format(ascent.timestamp) : null;
-  const ariaLabel = `Remove ${disciplineLabel(ascent.discipline)} ascent${when ? ` from ${when}` : ""}`;
+  const when = hydrated ? (timeOnly ? timeFormat : dateTimeFormat).format(climb.timestamp) : null;
+  const ariaLabel = `Remove ${disciplineLabel(climb.discipline)} ${outcomeLabel(climb.outcome).toLowerCase()}${when ? ` from ${when}` : ""}`;
 
   return (
     <li
       ref={rowRef}
       className="history-row"
-      data-discipline={ascent.discipline}
+      data-discipline={climb.discipline}
+      data-outcome={climb.outcome}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={endDrag}
@@ -354,26 +358,27 @@ function HistoryRow({
         className={`history-row-surface${dragging ? " is-dragging" : ""}`}
         style={{ transform: `translateX(${offset}px)` }}
       >
-        <span className="history-tape" aria-hidden="true" />
+        <OutcomeTile outcome={climb.outcome} />
         <span className="history-body">
           <span className="history-discipline">
-            {disciplineLabel(ascent.discipline)}
+            {disciplineLabel(climb.discipline)}
           </span>
-          <time
-            dateTime={ascent.timestamp.toISOString()}
-            className="history-when"
-          >
-            {/* A no-break space holds the line height until the time renders. */}
-            {when ?? "\u00a0"}
-          </time>
+          <span className="history-when">
+            <time dateTime={climb.timestamp.toISOString()}>
+              {/* A no-break space holds the line height until the time renders. */}
+              {when ?? "\u00a0"}
+            </time>
+            {" · "}
+            <span className="history-outcome">{outcomeLabel(climb.outcome)}</span>
+          </span>
         </span>
-        <span className="history-grade">{ascent.grade}</span>
+        <span className="history-grade">{climb.grade}</span>
         <button
           type="button"
           className="history-delete"
           aria-label={ariaLabel}
           disabled={busy}
-          onClick={() => onDelete(ascent)}
+          onClick={() => onDelete(climb)}
         >
           {busy ? "Removing…" : "Remove"}
         </button>
@@ -385,7 +390,7 @@ function HistoryRow({
         aria-label={ariaLabel}
         disabled={busy}
         onFocus={() => onOpenChange(true)}
-        onClick={() => onDelete(ascent)}
+        onClick={() => onDelete(climb)}
       >
         {busy ? "Removing…" : "Remove"}
       </button>

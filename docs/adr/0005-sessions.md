@@ -22,8 +22,9 @@ Migration: `0001_sessions` backfills existing ascents in place. Sorted by time,
 a gap of more than **4 hours** starts a new session; each becomes an ended
 session spanning its first to last ascent. Gap-based rather than per calendar
 day because SQL has no access to the climber's timezone, and a day boundary in
-UTC would split evening sessions. The same rule (`SESSION_GAP_MS`) groups legacy
-`timestamp,discipline,grade` CSVs on import.
+UTC would split evening sessions. The same rule grouped legacy
+`timestamp,discipline,grade` CSVs on import, until ADR-0006 dropped older
+import formats.
 
 Import replaces all data in one transaction (restore-from-backup semantics),
 so importing the same file twice never duplicates. Stats stay ascent-based.

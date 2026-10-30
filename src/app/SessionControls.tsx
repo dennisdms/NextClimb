@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { climbPace } from "@/domain/session";
-import type { StoredAscent } from "@/repo/ascents";
+import type { StoredClimb } from "@/repo/climbs";
 import type { StoredSession } from "@/repo/sessions";
 import { deleteSession, endSession, startSession } from "./actions";
 import { climbCount, formatElapsed, sessionDateFormat } from "./format";
@@ -93,17 +93,17 @@ function ReadoutValue({ ms }: { ms: number | null }) {
  * Every readout is always present, so the first climbs fill them in without
  * moving anything.
  */
-function SessionReadout({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
+function SessionReadout({ session, climbs }: { session: StoredSession; climbs: StoredClimb[] }) {
   const hydrated = useHydrated();
   const ticking = useNow();
   const now = hydrated ? ticking : null;
-  const { lastAt, averageGapMs } = climbPace(ascents);
+  const { lastAt, averageGapMs } = climbPace(climbs);
   const restMs = now !== null && lastAt !== null ? now - lastAt.getTime() : null;
   return (
     <dl className="session-readout">
       <div className="readout readout-climbs">
         <dt>Climbs</dt>
-        <dd>{ascents.length}</dd>
+        <dd>{climbs.length}</dd>
       </div>
       <div className="readout readout-session">
         <dt>Elapsed</dt>
@@ -171,11 +171,11 @@ function EndSessionButton({ session, climbs }: { session: StoredSession; climbs:
  * across the width, then the button that ends it at the right, under the
  * thumb of a right hand. No taller than the button.
  */
-export function SessionStrip({ session, ascents }: { session: StoredSession; ascents: StoredAscent[] }) {
+export function SessionStrip({ session, climbs }: { session: StoredSession; climbs: StoredClimb[] }) {
   return (
     <section aria-label="Session in progress" className="session-strip">
-      <SessionReadout session={session} ascents={ascents} />
-      <EndSessionButton session={session} climbs={ascents.length} />
+      <SessionReadout session={session} climbs={climbs} />
+      <EndSessionButton session={session} climbs={climbs.length} />
     </section>
   );
 }

@@ -13,7 +13,7 @@ const RECENT_MS = 40 * 24 * 60 * 60 * 1000;
 
 /**
  * The Log page. With no session in progress it centers "Start session"
- * (ascents can't be logged outside one), framed by the rest since the last
+ * (climbs can't be logged outside one), framed by the rest since the last
  * session, that session, and this month so far; during a session it shows the
  * log form under the session's clocks, then the session so far.
  */
@@ -25,12 +25,12 @@ export default function Home() {
     const since = Date.now() - RECENT_MS;
     const recent = ended
       .filter((s) => s.startedAt.getTime() >= since)
-      .map((s) => ({ startedAt: s.startedAt, endedAt: s.endedAt, climbs: s.ascents.length }));
+      .map((s) => ({ startedAt: s.startedAt, endedAt: s.endedAt, climbs: s.climbs.length }));
     return <IdleLog last={ended[0] ?? null} recent={recent} />;
   }
 
   const session = getSession(db, active.id);
-  const ascents = session?.ascents ?? [];
+  const climbs = session?.climbs ?? [];
 
-  return <ActiveSession session={active} ascents={ascents} />;
+  return <ActiveSession session={active} climbs={climbs} />;
 }

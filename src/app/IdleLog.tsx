@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { disciplineLabel } from "@/domain/discipline";
 import { monthTotals, restDays, type Session, summarizeSession } from "@/domain/session";
-import type { StoredSessionWithAscents } from "@/repo/sessions";
+import type { StoredSessionWithClimbs } from "@/repo/sessions";
 import { climbCount, formatDuration, sessionDateFormat } from "./format";
+import { OutcomeCounts } from "./OutcomeIcon";
 import { StartSession } from "./SessionControls";
 import { useHydrated } from "./useHydrated";
 
@@ -27,7 +28,7 @@ function recapDate(date: Date): string {
  * timezone, so it fills in client-side (see useHydrated) in boxes already
  * the right height.
  */
-export function IdleLog({ last, recent }: { last: StoredSessionWithAscents | null; recent: RecentSession[] }) {
+export function IdleLog({ last, recent }: { last: StoredSessionWithClimbs | null; recent: RecentSession[] }) {
   const hydrated = useHydrated();
   const now = hydrated ? new Date() : null;
 
@@ -47,7 +48,7 @@ export function IdleLog({ last, recent }: { last: StoredSessionWithAscents | nul
 }
 
 /** "3 days / since your last session" — rest counted in calendar days. */
-function RestSince({ last, now }: { last: StoredSessionWithAscents; now: Date | null }) {
+function RestSince({ last, now }: { last: StoredSessionWithClimbs; now: Date | null }) {
   if (now === null) {
     return (
       <p className="idle-rest" aria-hidden="true">
@@ -69,8 +70,8 @@ function RestSince({ last, now }: { last: StoredSessionWithAscents; now: Date | 
 }
 
 /** The last session, one tape-coded row per discipline, linking to its page. */
-function LastSession({ session, hydrated }: { session: StoredSessionWithAscents; hydrated: boolean }) {
-  const { disciplines } = summarizeSession(session.ascents);
+function LastSession({ session, hydrated }: { session: StoredSessionWithClimbs; hydrated: boolean }) {
+  const { disciplines } = summarizeSession(session.climbs);
   return (
     <Link href={`/stats/sessions/${session.id}`} className="idle-recap">
       <span className="idle-label idle-recap-head">
@@ -87,12 +88,16 @@ function LastSession({ session, hydrated }: { session: StoredSessionWithAscents;
           <span className="history-tape" aria-hidden="true" />
           <span className="history-body">
             <span className="history-discipline">{disciplineLabel(d.discipline)}</span>
-            <span className="history-when">{climbCount(d.count)}</span>
+            <span className="history-when">
+              {climbCount(d.count)} · <OutcomeCounts counts={d.outcomes} />
+            </span>
           </span>
-          <span className="stats-top">
-            <span className="stats-top-label">Top</span>
-            <span className="history-grade">{d.hardest}</span>
-          </span>
+          {d.hardest ? (
+            <span className="stats-top">
+              <span className="stats-top-label">Top</span>
+              <span className="history-grade">{d.hardest}</span>
+            </span>
+          ) : null}
         </span>
       ))}
     </Link>

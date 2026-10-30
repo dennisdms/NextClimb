@@ -13,6 +13,8 @@ Consequences, accepted knowingly:
 - **No failures.** Only successful climbs are recorded, so there is no attempt
   count, no send-rate, and no flash vs. redpoint distinction. An Ascent existing
   *is* the success.
+  *Superseded by [ADR-0006](0006-climb-outcomes.md): climbs now carry an
+  outcome (attempt, flash, send, repeat).*
 - **No sessions.** "Sessions" are derived at read time by grouping ascents by
   day; there is no session record and nowhere to attach visit-level notes.
   *Superseded by [ADR-0005](0005-sessions.md): sessions are now a stored entity.*

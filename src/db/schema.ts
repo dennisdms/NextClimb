@@ -1,12 +1,13 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { OUTCOMES } from "@/domain/outcome";
 
 /**
  * A Session is one visit to the wall (ADR-0005). It is started explicitly before
- * any ascent can be logged and ended explicitly afterwards. `endedAt` is `null`
+ * any climb can be logged and ended explicitly afterwards. `endedAt` is `null`
  * while the session is active; at most one session is active at a time (enforced
  * by the write path, not the schema).
  *
- * Both bounds are stored as integer epoch-ms like `ascents.timestamp`, so they
+ * Both bounds are stored as integer epoch-ms like `climbs.timestamp`, so they
  * sort chronologically at the database level.
  */
 export const sessions = sqliteTable(
@@ -20,14 +21,14 @@ export const sessions = sqliteTable(
 );
 
 /**
- * One successful climb, always inside a Session (ADR-0005, amending ADR-0001).
- * Columns are the Ascent's `{ timestamp, discipline, grade }`, its session, and a
- * surrogate row id. There are deliberately no attempt/outcome columns.
+ * One climb, always inside a Session (ADR-0005, ADR-0006). Columns are the
+ * Climb's `{ timestamp, discipline, grade, outcome }`, its session, and a
+ * surrogate row id. Rows from before outcomes existed migrated as `send`.
  *
- * Deleting a session deletes its ascents.
+ * Deleting a session deletes its climbs.
  */
-export const ascents = sqliteTable(
-  "ascents",
+export const climbs = sqliteTable(
+  "climbs",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     sessionId: integer("session_id")
@@ -36,13 +37,14 @@ export const ascents = sqliteTable(
     timestamp: integer("timestamp", { mode: "timestamp_ms" }).notNull(),
     discipline: text("discipline").notNull(),
     grade: text("grade").notNull(),
+    outcome: text("outcome", { enum: OUTCOMES }).notNull().default("send"),
   },
   (table) => [
-    index("ascents_timestamp_idx").on(table.timestamp),
-    index("ascents_session_id_idx").on(table.sessionId),
+    index("climbs_timestamp_idx").on(table.timestamp),
+    index("climbs_session_id_idx").on(table.sessionId),
   ],
 );
 
 export type SessionRow = typeof sessions.$inferSelect;
-export type AscentRow = typeof ascents.$inferSelect;
-export type NewAscentRow = typeof ascents.$inferInsert;
+export type ClimbRow = typeof climbs.$inferSelect;
+export type NewClimbRow = typeof climbs.$inferInsert;

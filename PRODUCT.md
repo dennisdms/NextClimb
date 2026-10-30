@@ -20,19 +20,19 @@ progress charts is a secondary, occasional act that can happen anywhere.
 
 ## Product Purpose
 
-Log indoor climbs and watch progress over time. The app records **successes
-only** — an Ascent existing *is* the success — and keeps the data model
-deliberately flat so that logging stays effortless and the charts stay honest.
+Log indoor climbs and watch progress over time. The app records every Climb
+with its **outcome** — attempt, flash, send, or repeat (ADR-0006) — and keeps the
+data model deliberately flat so that logging stays effortless and the charts stay honest.
 Success for the product is: logging a climb takes a few seconds and never gets in
 the way, and the four views answer "am I getting stronger?" at a glance.
 
 ## Positioning
 
 A single-purpose personal tracker that refuses scope creep. Where general
-climbing apps model attempts, projects, sessions, media, and social feeds, this
-one models exactly one entity — the Ascent — and nothing else. Its distinct
-position is the discipline of what it leaves out: no failure/attempt concept, no
-free-text grades, no accounts. Simplicity is the product, not a phase.
+climbing apps model projects, routes, media, and social feeds, this one models
+one entity — the Climb, with its outcome — inside sessions, and nothing else. Its
+distinct position is the discipline of what it leaves out: no routes or
+projects, no free-text grades, no accounts. Simplicity is the product, not a phase.
 
 ## Operating Context
 
@@ -42,8 +42,8 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
   (V0–V17); Sport and Top-rope use YDS (5.6–5.15d). Ordering is first-class so
   progress can be charted; a grade only exists if it is in its scale's catalog.
 - **Three tabs** in a persistent nav: Log (the form and the session in
-  progress), Stats (Pyramid — ascents per grade, Progress — hardest send per
-  period, Volume — ascents per period, then the session history with per-session
+  progress), Stats (Pyramid — climbs per grade by outcome, Progress — hardest
+  ascent per period, Volume — climbs per period by outcome, then the session history with per-session
   detail and delete/undo), and Settings (CSV import/export). Charts filter by
   discipline and time window.
 - **Self-hosted, single instance.** SQLite on a persistent volume (ADR-0002);
@@ -51,15 +51,17 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
 
 ## Capabilities and Constraints
 
-- **The Ascent is the only entity:** exactly `{ timestamp, discipline, grade }`
-  (ADR-0001). No attempts, no outcomes, no projects, no notes, no media.
+- **The Climb is the only climbing entity:** exactly
+  `{ timestamp, discipline, grade, outcome }` inside a Session (ADR-0001,
+  ADR-0005, ADR-0006). Exactly four outcomes: attempt, flash, send, repeat. No
+  projects, no notes, no media.
 - **Exactly three disciplines:** Bouldering, Sport, Top-rope. Top-rope is kept
   distinct from Sport deliberately (a different, easier feat).
 - **Two grade systems only:** V-scale and YDS. Font/French and other systems are
   explicitly out of scope. Grades are never free text.
 - **Derived data is computed at read time**, not stored (ADR-0003): the store
   holds no aggregates; pyramid/max-grade/volume are pure reductions over the flat
-  ascent list.
+  climb list.
 - **Frozen scope (confirmed):** Log + the three chart views is the complete
   product. Future work should deepen craft within this shape, not add surfaces.
 - **Stack (existing):** Next.js 16 (App Router, Server Components), React 19,
@@ -70,9 +72,10 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
 
 - **Name:** "Rockclimbing Tracker" (installed PWA short name: "Climbs").
 - **Voice:** precise and deliberate. The domain vocabulary in CONTEXT.md is
-  binding: **Ascent** (never send / entry / attempt / log line), **Discipline**
-  (never type / category / style), **Grade** (never level / difficulty as free
-  text). An "attempt" implies possible failure, which the product never records.
+  binding: **Climb** (never entry / log line), **Outcome** (attempt, flash,
+  send, repeat), **Ascent** (a Climb that topped out — never an attempt),
+  **Discipline** (never type / category / style), **Grade** (never level /
+  difficulty as free text).
 - **Visual constraint (user-stated, binding):** the UI should be **calm and
   simple**, with a calm, simple color scheme — matching the product's
   dead-simple design intent.
@@ -92,7 +95,8 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
 
 - `CONTEXT.md` — canonical product language and the terms to avoid.
 - `docs/adr/0001-ascent-only-flat-model.md`, `0002-sqlite-on-pvc.md`,
-  `0003-grade-ordering-derived-in-app.md` — the durable model/storage decisions.
+  `0003-grade-ordering-derived-in-app.md`, `0005-sessions.md`,
+  `0006-climb-outcomes.md` — the durable model/storage decisions.
 - `.scratch/rockclimbing-tracker/issues/01–06` — the shipped feature tickets.
 - Working code for all four surfaces already exists. There is **no** real user
   research, testimonial, benchmark, or marketing content — none should be
@@ -101,9 +105,10 @@ free-text grades, no accounts. Simplicity is the product, not a phase.
 ## Product Principles
 
 1. **Logging is sacred.** The fastest possible path from "I just topped a climb"
-   to a saved Ascent, on a phone, one-handed. Everything else yields to this.
-2. **Successes only.** The model records what was climbed, never what was missed.
-   No UI should imply an attempt/failure concept.
+   to a saved Climb, on a phone, one-handed. Everything else yields to this.
+2. **Honest outcomes.** Every climb is recorded with how it went. Attempts are
+   logged but never count as ascents: hardest-grade measures only ever reflect
+   climbs that topped out.
 3. **Honest, comparable grades.** Never mix scales on one axis; never let ordering
    come from a string sort. A grade is valid only if it is in its catalog.
 4. **Simplicity is the feature.** Resist adding entities, fields, and surfaces.

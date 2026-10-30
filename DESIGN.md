@@ -1,6 +1,6 @@
 ---
 name: Rockclimbing Tracker
-description: A dark climbing-gym wall for logging ascents and watching progress.
+description: A dark climbing-gym wall for logging climbs and watching progress.
 colors:
   wall: "#17191a"
   wall-2: "#1c1f20"
@@ -15,6 +15,7 @@ colors:
   tape-bouldering: "#e4a34c"
   tape-sport: "#57b295"
   tape-top-rope: "#6e9bd6"
+  flash-mark: "#f4d548"
   error: "#e5786b"
 typography:
   display:
@@ -139,8 +140,8 @@ carry meaning, never decoration.
 
 ### Primary
 - **Route-Tape Amber** (#e4a34c): Codes **Bouldering** everywhere it appears —
-  the discipline dot, grade badge, tape strip, chart series, and the primary
-  button when Bouldering is active.
+  the discipline dot, grade badge, tape strip, chart series, and the log
+  buttons' swatches when Bouldering is active.
 - **Route-Tape Teal** (#57b295): Codes **Sport** in the same set of places.
 - **Route-Tape Slate** (#6e9bd6): Codes **Top-rope** in the same set of places.
 
@@ -149,6 +150,29 @@ carry meaning, never decoration.
   focus rings. Deliberately cool and desaturated so
   it never reads as a discipline color. Charts never use it: even the multi-
   discipline Volume view codes each stacked band with its own tape color.
+
+### Outcome Marks
+Outcome never changes the tape's color or strength. Every ascent is the same
+solid tape with an icon in the middle; an attempt is an empty outline with its
+own icon:
+- **Flash:** a lightning bolt in **Flash Yellow** (#f4d548) with a near-black
+  edge. The one place yellow appears.
+- **Send:** a check.
+- **Repeat:** a circling "again" arrow.
+- **Attempt:** an empty 1.5px tape outline with an x in the tape color.
+  Present, but never reads as a top.
+Ascent icons are near-black ink (#16181a) on a 24-unit grid (`OutcomeIcon`).
+Tallies (tooltips, summary rows) show each outcome as a small tile beside its
+count, never the word; screen readers hear the tile's name. Every tip is the
+app's own (`Tip.tsx`), never the browser's plain `title`, so it can carry
+tiles; it opens on hover and, on a phone, on a tap (a tap elsewhere closes it).
+The words appear where outcomes are introduced: the log buttons, the
+climb rows, and the legend under every single-discipline chart. A mark too
+small to hold its icon (a thin pyramid segment, a short Volume band) shows the
+plain tape. Stacks run weakest to strongest from the bottom: attempt, repeat,
+send, flash.
+The pyramid's top row is the target grade, one above the hardest ascent. It
+holds only attempts, so it shows as empty outlines, or nothing yet.
 
 ### Neutral
 - **Concrete Wall** (#17191a): The page ground; a warm-neutral dark gray, never
@@ -170,6 +194,18 @@ carry meaning, never decoration.
 teal Sport, slate Top-rope — and nothing else. Never use a tape color decoratively
 or for an unrelated accent; its meaning is the system.
 
+**The Topped-or-Not Rule.** Hue means discipline; fill means topped. Solid tape
+is an ascent, an empty outline is an attempt, and the icon in the middle says
+how it was topped. Neighboring marks sit apart with a small gap so each one
+reads as its own block. No stripes, textures, tints, or fades: an outcome
+never makes the tape darker or paler. The icon's shape carries the outcome, so
+color is never the only cue, and the words sit on the log buttons, climb rows,
+and chart legends.
+
+**The Quiet Action Rule.** Outcome color lives in data (charts, climb rows),
+not on the controls that create it. The log buttons stay concrete; a small
+tile carries the mark.
+
 **The Matte Rule.** No glow, no neon, no colored halos. Accents are muted and
 matte against dark concrete; emphasis comes from a color's *meaning* and from
 weight, not from luminance.
@@ -185,7 +221,7 @@ it appears only on small uppercase labels and on data (timestamps, scale tags).
 
 ### Hierarchy
 - **Display** (Archivo 800, 1.5rem, -0.02em): The app title only.
-- **Headline** (Archivo 700, 1.15rem): Card/section headings ("Log an ascent").
+- **Headline** (Archivo 700, 1.15rem): Card/section headings ("Log a climb").
 - **Body** (Archivo 400, 1rem, 1.5): Prose and control text.
 - **Body Small** (Archivo, 0.95rem): Inputs, discipline options, list rows, the
   empty state — the workhorse control size.
@@ -239,11 +275,16 @@ pill used as the discipline marker down the left of each history row.
 
 ### Buttons
 - **Shape:** 8px radius.
-- **Primary ("Log ascent"):** Full-width; background is the **active discipline's
-  tape color**, text near-black (#16181a), Archivo 700. It recolors live as the
-  discipline changes.
-- **Hover / Focus:** `filter: brightness(1.06)` on hover; a 2px steel
-  focus-visible ring. Active: a 1px downward nudge. Disabled: 55% opacity.
+- **Outcome log buttons (primary):** A 2×2 grid replacing a single "Log"
+  button: Flash and Send on top, Repeat and Attempt below. One tap saves the
+  climb with that outcome. Quiet concrete controls in the discipline picker's
+  language: Panel-Hi fill, Strong Seam hairline, chalk Archivo 600 label, and a
+  22px tile in **its outcome mark in the active discipline's tape**, icon centered
+  (see Outcome Marks). 52px min height. Hover tints the fill and hairline
+  toward the tape. While saving, all four disable and the pressed one reads
+  "Logging…".
+- **Hover / Focus:** a 2px steel focus-visible ring. Active: a 1px downward
+  nudge. Disabled: 55% opacity.
 - **Start session:** the play to End session's stop, and the only action on
   the Log page between sessions. Full width, 52px tall (60px with a 1.15rem
   label on the Idle Log page, where it is the focal point), solid **Chalk** with
@@ -257,7 +298,7 @@ pill used as the discipline marker down the left of each history row.
   "stop" mark (the tape-dot's shape). 44px tall. Hover brightens the hairline
   and deepens the tint to at most 16% (deeper drops the label under 4.5:1);
   active, focus and disabled follow the primary button. Deliberately never
-  solid, so it never outshouts "Log ascent". Reads "Discard session" when
+  solid, so it never outshouts the log buttons. Reads "Discard session" when
   there are no climbs. Its accessible name is always the full phrase, even
   when a narrow strip shortens the visible label.
 
@@ -334,9 +375,11 @@ pill used as the discipline marker down the left of each history row.
   color.
 
 ### History Row (signature)
-- A grid of [tape strip | discipline + timestamp | grade badge | remove]. The
-  **tape strip** is a 4px full-height rounded pill in the discipline's tape color
-  — the route-tape marker, not a generic accent border. Rows divide with 1px
+- A grid of [outcome tile | discipline + time · outcome | grade badge | remove].
+  The **outcome tile** is a 22px square of its discipline's tape carrying the
+  climb's **outcome icon** (an empty outline for an attempt). It is the
+  route-tape marker, not a generic accent border. The outcome is also named in
+  mono after the time (`14:02 · FLASH`). Rows divide with 1px
   hairlines.
 - **Removal is pointer-dependent.** On a fine pointer the row carries an inline
   "Remove" text link (chalk-faint, underline surfacing in Warning Red on hover).
@@ -345,7 +388,7 @@ pill used as the discipline marker down the left of each history row.
   delete panel beneath it. Past halfway snaps open, short of it snaps shut.
 - **Deletion is immediate, then reversible.** The row is not soft-deleted; it is
   replaced in place by a quiet "Deleted · Undo" line for 5 seconds, and Undo
-  re-logs the ascent. The Undo link is **steel**, not a tape color — it is UI
+  re-logs the climb. The Undo link is **steel**, not a tape color — it is UI
   chrome, not a discipline (per the Tape Code Rule).
 
 ### So Far (Log page, during a session)
@@ -384,9 +427,10 @@ pill used as the discipline marker down the left of each history row.
   tabs stretch to fill the tray; on desktop they shrink to content.
 
 ### Named Rules
-**The Coded Action Rule.** The primary button and the selected discipline states
-wear the active discipline's tape color, so the interface always confirms *which*
-discipline you're logging in the color itself.
+**The Coded Action Rule.** The selected discipline states and the log buttons'
+tiles wear the active discipline's tape color (the tiles in their outcome
+marks), so the interface always confirms *which* discipline you're logging in
+the color itself — without the buttons themselves turning into color fields.
 
 ## Do's and Don'ts
 
@@ -395,13 +439,19 @@ discipline you're logging in the color itself.
   consistently across dots, badges, tape strips, buttons, and chart series.
 - **Do** keep grades and numbers crisp, high-contrast, and tabular — legible in a
   bright gym at arm's length. Chalk texture stays atmosphere; data stays sharp.
-- **Do** make the primary action wear the active discipline's tape color.
+- **Do** keep the log buttons concrete, with a small swatch in the active
+  discipline's outcome mark.
+- **Do** encode outcome as solid tape or an empty outline, with the bolt,
+  check, or again icon in the middle of an ascent, and always name it in text
+  too.
 - **Do** reserve monospace for labels, timestamps, and scale tags.
 - **Do** keep tap targets large and the log form the front door.
 
 ### Don't:
 - **Don't** introduce neon, glowing, or high-luminance accents; stay matte.
 - **Don't** use a tape color for anything other than its discipline.
+- **Don't** give outcomes their own hues; a teal "send" would read as Sport.
+- **Don't** fade, tint, or stripe the tape by outcome; it muddies the color code.
 - **Don't** add a light theme — the dark concrete world is committed.
 - **Don't** put an eyebrow/kicker label above a heading; headings carry their own
   weight (mono uppercase is for control labels and data only).

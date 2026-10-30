@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatElapsed } from "@/app/format";
+import { formatElapsed, outcomeBreakdown } from "@/app/format";
 
 describe("formatElapsed", () => {
   it("shows minutes and seconds under an hour", () => {
@@ -14,5 +14,11 @@ describe("formatElapsed", () => {
 
   it("clamps negative spans (clock skew) to zero", () => {
     expect(formatElapsed(-5_000)).toBe("0:00");
+  });
+});
+
+describe("outcomeBreakdown", () => {
+  it("lists outcomes strongest first, skipping empty ones, with plurals", () => {
+    expect(outcomeBreakdown({ attempt: 3, repeat: 0, send: 1, flash: 2 })).toBe("2 flashes · 1 send · 3 attempts");
   });
 });

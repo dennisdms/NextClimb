@@ -3,9 +3,10 @@
 import { type ReactNode, useState } from "react";
 import { DISCIPLINES, type Discipline, disciplineLabel } from "@/domain/discipline";
 import { summarizeSession } from "@/domain/session";
-import type { StoredAscent } from "@/repo/ascents";
+import type { StoredClimb } from "@/repo/climbs";
 import { DisciplineTapePicker } from "./DisciplineTapePicker";
 import { climbCount } from "./format";
+import { OutcomeCounts } from "./OutcomeIcon";
 import { Pyramid } from "./stats/PyramidChart";
 
 /**
@@ -22,16 +23,16 @@ import { Pyramid } from "./stats/PyramidChart";
  * Renders nothing for a session without climbs.
  */
 export function SessionStats({
-  ascents,
+  climbs,
   discipline,
   picker,
 }: {
-  ascents: StoredAscent[];
+  climbs: StoredClimb[];
   discipline: Discipline;
   picker?: ReactNode;
 }) {
-  if (ascents.length === 0) return null;
-  const stats = summarizeSession(ascents).disciplines.find((d) => d.discipline === discipline);
+  if (climbs.length === 0) return null;
+  const stats = summarizeSession(climbs).disciplines.find((d) => d.discipline === discipline);
   const label = disciplineLabel(discipline);
 
   return (
@@ -46,15 +47,19 @@ export function SessionStats({
             <span className="history-tape" aria-hidden="true" />
             <span className="history-body">
               <span className="history-discipline">{label}</span>
-              <span className="history-when">{climbCount(stats.count)}</span>
+              <span className="history-when">
+                {climbCount(stats.count)} · <OutcomeCounts counts={stats.outcomes} />
+              </span>
             </span>
-            <span className="stats-top">
-              <span className="stats-top-label">Top</span>
-              <span className="history-grade">{stats.hardest}</span>
-            </span>
+            {stats.hardest ? (
+              <span className="stats-top">
+                <span className="stats-top-label">Top</span>
+                <span className="history-grade">{stats.hardest}</span>
+              </span>
+            ) : null}
           </div>
           <h3 className="stats-subtitle">Pyramid</h3>
-          <Pyramid ascents={ascents} window="all" discipline={discipline} />
+          <Pyramid climbs={climbs} window="all" discipline={discipline} />
         </>
       ) : (
         <p className="empty">No {label.toLowerCase()} climbs this session.</p>
@@ -64,19 +69,19 @@ export function SessionStats({
 }
 
 /**
- * The discipline to open on: that of the latest climb (ascents are newest
+ * The discipline to open on: that of the latest climb (climbs are newest
  * first), so the view resumes where the climber left off.
  */
-export function latestDiscipline(ascents: readonly StoredAscent[]): Discipline {
-  return ascents[0]?.discipline ?? DISCIPLINES[0];
+export function latestDiscipline(climbs: readonly StoredClimb[]): Discipline {
+  return climbs[0]?.discipline ?? DISCIPLINES[0];
 }
 
 /** A past session's stats, with its own discipline picker in the card. */
-export function PastSessionStats({ ascents }: { ascents: StoredAscent[] }) {
-  const [discipline, setDiscipline] = useState(() => latestDiscipline(ascents));
+export function PastSessionStats({ climbs }: { climbs: StoredClimb[] }) {
+  const [discipline, setDiscipline] = useState(() => latestDiscipline(climbs));
   return (
     <SessionStats
-      ascents={ascents}
+      climbs={climbs}
       discipline={discipline}
       picker={
         <DisciplineTapePicker value={discipline} onChange={setDiscipline} labelledBy="session-stats" />

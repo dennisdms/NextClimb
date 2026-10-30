@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/db/client";
 import { getSession } from "@/repo/sessions";
-import { AscentList } from "../../../AscentList";
+import { ClimbList } from "../../../ClimbList";
 import { DeleteSessionButton } from "../../../SessionControls";
 import { PastSessionStats } from "../../../SessionStats";
 import { SessionHeading } from "./SessionHeading";
@@ -28,14 +28,14 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
           ‹ Stats
         </Link>
         <SessionHeading session={session} />
-        <DeleteSessionButton session={session} climbs={session.ascents.length} />
+        <DeleteSessionButton session={session} climbs={session.climbs.length} />
       </section>
-      <PastSessionStats ascents={session.ascents} />
+      <PastSessionStats climbs={session.climbs} />
       <section aria-labelledby="session-climbs" className="card">
         <h2 id="session-climbs" className="widget-title">
           Climbs
         </h2>
-        <AscentList ascents={session.ascents} emptyMessage="No climbs in this session." />
+        <ClimbList climbs={session.climbs} emptyMessage="No climbs in this session." />
       </section>
     </>
   );

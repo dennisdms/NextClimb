@@ -1,5 +1,5 @@
 /**
- * The style of an Ascent — one of exactly three values (see CONTEXT.md).
+ * The style of a Climb — one of exactly three values (see CONTEXT.md).
  * Deliberately not called "type"/"category"/"style".
  */
 export const DISCIPLINES = ["bouldering", "sport", "top-rope"] as const;

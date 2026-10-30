@@ -15,6 +15,13 @@
       "when": 1790556562937,
       "tag": "0001_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1792787841736,
+      "tag": "0002_climb_outcomes",
+      "breakpoints": true
     }
   ]
 }

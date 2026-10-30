@@ -3,19 +3,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Grade } from "@/domain/grades";
-import { createAscent, listAscents } from "@/repo/ascents";
+import { createClimb, listClimbs } from "@/repo/climbs";
 import { startSession } from "@/repo/sessions";
 import { openDb } from "./helpers/db";
 
-describe("ascents repository", () => {
-  it("persists an ascent into a session and returns it with a row id", () => {
+describe("climbs repository", () => {
+  it("persists a climb into a session and returns it with a row id", () => {
     const { db, close } = openDb();
     try {
       const session = startSession(db, new Date("2026-08-01T18:00:00Z"));
-      const stored = createAscent(db, session.id, {
+      const stored = createClimb(db, session.id, {
         timestamp: new Date("2026-08-01T18:30:00Z"),
         discipline: "bouldering",
         grade: "V4" as Grade,
+      outcome: "send",
       });
       expect(stored.id).toBeTypeOf("number");
       expect(stored.sessionId).toBe(session.id);
@@ -27,26 +28,26 @@ describe("ascents repository", () => {
     }
   });
 
-  it("lists ascents newest-first regardless of insertion order", () => {
+  it("lists climbs newest-first regardless of insertion order", () => {
     const { db, close } = openDb();
     try {
       const { id } = startSession(db, new Date("2026-07-01T09:00:00Z"));
-      createAscent(db, id, { timestamp: new Date("2026-07-01T10:00:00Z"), discipline: "sport", grade: "5.10a" as Grade });
-      createAscent(db, id, { timestamp: new Date("2026-08-01T10:00:00Z"), discipline: "bouldering", grade: "V2" as Grade });
-      createAscent(db, id, { timestamp: new Date("2026-07-15T10:00:00Z"), discipline: "top-rope", grade: "5.8" as Grade });
+      createClimb(db, id, { timestamp: new Date("2026-07-01T10:00:00Z"), discipline: "sport", grade: "5.10a" as Grade, outcome: "send" });
+      createClimb(db, id, { timestamp: new Date("2026-08-01T10:00:00Z"), discipline: "bouldering", grade: "V2" as Grade, outcome: "send" });
+      createClimb(db, id, { timestamp: new Date("2026-07-15T10:00:00Z"), discipline: "top-rope", grade: "5.8" as Grade, outcome: "send" });
 
-      const list = listAscents(db);
+      const list = listClimbs(db);
       expect(list.map((a) => a.grade)).toEqual(["V2", "5.8", "5.10a"]);
     } finally {
       close();
     }
   });
 
-  it("rejects an ascent for a session that doesn't exist", () => {
+  it("rejects a climb for a session that doesn't exist", () => {
     const { db, close } = openDb();
     try {
       expect(() =>
-        createAscent(db, 999, { timestamp: new Date(), discipline: "sport", grade: "5.10a" as Grade }),
+        createClimb(db, 999, { timestamp: new Date(), discipline: "sport", grade: "5.10a" as Grade, outcome: "send" }),
       ).toThrow(/FOREIGN KEY/);
     } finally {
       close();
@@ -65,17 +66,18 @@ describe("ascents repository", () => {
 
     const first = openDb(file);
     const { id } = startSession(first.db, new Date("2026-08-02T11:00:00Z"));
-    createAscent(first.db, id, {
+    createClimb(first.db, id, {
       timestamp: new Date("2026-08-02T12:00:00Z"),
       discipline: "sport",
       grade: "5.11b" as Grade,
+      outcome: "send",
     });
     first.close();
 
     // Reopen as a fresh connection — simulates an app restart.
     const second = openDb(file);
     try {
-      const list = listAscents(second.db);
+      const list = listClimbs(second.db);
       expect(list).toHaveLength(1);
       expect(list[0].grade).toBe("5.11b");
       expect(list[0].sessionId).toBe(id);

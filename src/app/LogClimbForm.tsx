@@ -3,8 +3,10 @@
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import type { Discipline } from "@/domain/discipline";
 import { gradesFor } from "@/domain/grades";
-import { logAscent } from "./actions";
+import { isOutcome, type Outcome, outcomeLabel, STRONGEST_FIRST } from "@/domain/outcome";
+import { logClimb } from "./actions";
 import { DisciplineTapePicker } from "./DisciplineTapePicker";
+import { OutcomeTile } from "./OutcomeIcon";
 
 /** Format a Date as the local value a <input type="datetime-local"> expects. */
 function toLocalInputValue(date: Date): string {
@@ -15,11 +17,14 @@ function toLocalInputValue(date: Date): string {
   );
 }
 
+/** The log buttons, in reading order: the tops first, then repeat and attempt. */
+
 /**
- * The log form. Its discipline is controlled by the parent, which also scopes
+ * The log form. One button per outcome submits it, so logging a climb is a
+ * single tap once the grade is set. Its discipline is controlled by the parent, which also scopes
  * the session stats to it; the form keeps its grade in range when it changes.
  */
-export function LogAscentForm({
+export function LogClimbForm({
   discipline,
   onDisciplineChange: setDiscipline,
 }: {
@@ -45,6 +50,8 @@ export function LogAscentForm({
 
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // The outcome being logged, to label its button while the action runs.
+  const [logging, setLogging] = useState<Outcome | null>(null);
 
   function onDisciplineChange(next: Discipline) {
     setDiscipline(next);
@@ -57,6 +64,11 @@ export function LogAscentForm({
     // last-used discipline/grade are kept for logging several climbs in a row.
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    // Which outcome button submitted the form.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const outcome = submitter?.getAttribute("value");
+    if (!isOutcome(outcome)) return;
+    formData.set("outcome", outcome);
 
     // The datetime-local input yields a bare wall-clock string with no zone
     // (e.g. "2026-08-11T14:00"). Resolve it to an absolute instant here on the
@@ -73,8 +85,10 @@ export function LogAscentForm({
       }
     }
 
+    setLogging(outcome);
     startTransition(async () => {
-      const result = await logAscent(formData);
+      const result = await logClimb(formData);
+      setLogging(null);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -87,7 +101,16 @@ export function LogAscentForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="log-form" data-discipline={discipline}>
+    <form
+      onSubmit={handleSubmit}
+      // Enter in a field would submit through the first button and log a
+      // flash nobody chose; only a pressed outcome button logs.
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
+      className="log-form"
+      data-discipline={discipline}
+    >
       <input type="hidden" name="discipline" value={discipline} />
 
       <div className="field field-discipline">
@@ -135,9 +158,22 @@ export function LogAscentForm({
         />
       </div>
 
-      <button type="submit" className="btn-log" disabled={pending}>
-        {pending ? "Logging…" : "Log ascent"}
-      </button>
+      <div className="outcome-buttons" role="group" aria-label="Log climb as">
+        {STRONGEST_FIRST.map((outcome) => (
+          <button
+            key={outcome}
+            type="submit"
+            name="outcome"
+            value={outcome}
+            data-outcome={outcome}
+            className="btn-outcome"
+            disabled={pending}
+          >
+            <OutcomeTile outcome={outcome} />
+            {pending && logging === outcome ? "Logging…" : outcomeLabel(outcome)}
+          </button>
+        ))}
+      </div>
 
       {error ? (
         <p className="form-error" role="alert">

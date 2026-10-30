@@ -7,7 +7,7 @@ import { listSessionsForExport } from "@/repo/sessions";
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  // Oldest-first sessions and ascents; the same file re-imports via Import CSV.
+  // Oldest-first sessions and climbs; the same file re-imports via Import CSV.
   const csv = sessionsToCsv(listSessionsForExport(db));
 
   // Leading BOM so Excel auto-detects UTF-8 instead of mangling it.

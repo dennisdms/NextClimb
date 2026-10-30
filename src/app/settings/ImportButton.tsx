@@ -34,7 +34,7 @@ export function ImportButton({ sessionCount }: { sessionCount: number }) {
         const result = await importCsv(formData);
         setMessage(
           result.ok
-            ? { error: false, text: `Imported ${result.sessions} sessions (${result.ascents} climbs).` }
+            ? { error: false, text: `Imported ${result.sessions} sessions (${result.climbs} climbs).` }
             : { error: true, text: result.error },
         );
       } catch {

@@ -43,16 +43,16 @@ describe("sessions migration backfill", () => {
         { id: 1, started_at: base, ended_at: base + 6 * h },
         { id: 2, started_at: base + 30 * h, ended_at: base + 30 * h },
       ]);
-      const ascents = sqlite.prepare("SELECT id, session_id, grade FROM ascents ORDER BY id").all();
-      expect(ascents).toEqual([
+      const climbs = sqlite.prepare("SELECT id, session_id, grade FROM climbs ORDER BY id").all();
+      expect(climbs).toEqual([
         { id: 1, session_id: 1, grade: "5.10a" },
         { id: 2, session_id: 1, grade: "V3" },
         { id: 3, session_id: 1, grade: "V4" },
         { id: 4, session_id: 2, grade: "5.9" },
       ]);
-      // Deleting a session cascades to its ascents.
+      // Deleting a session cascades to its climbs.
       sqlite.prepare("DELETE FROM sessions WHERE id = 1").run();
-      expect(sqlite.prepare("SELECT count(*) AS n FROM ascents").get()).toEqual({ n: 1 });
+      expect(sqlite.prepare("SELECT count(*) AS n FROM climbs").get()).toEqual({ n: 1 });
     } finally {
       sqlite.close();
     }

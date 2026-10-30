@@ -1,27 +1,39 @@
 # Rockclimbing Tracker
 
 A personal tool for one climber to log indoor climbs and watch their progress
-over time. It records *successes only*, grouped into sessions, and otherwise
-keeps the model deliberately flat.
+over time. It records every climb with its outcome, grouped into sessions, and
+otherwise keeps the model deliberately flat.
 
 ## Language
 
 **Session**:
 One visit to the wall. The climber starts a session before logging anything and
-ends it when done; ending sets its end to the time of the last ascent (a session
-ended with no ascents is discarded). At most one session is in progress at a
+ends it when done; ending sets its end to the time of the last climb (a session
+ended with no climbs is discarded). At most one session is in progress at a
 time. History is a list of sessions. See ADR-0005.
 _Avoid_: visit, workout, day (a session is not tied to a calendar day).
 
+**Climb**:
+A single logged indoor climb, recorded as `{ timestamp, discipline, grade, outcome }`,
+always within a Session. See ADR-0006.
+_Avoid_: entry, log line, route, problem (we do not model the route itself).
+
+**Outcome**:
+How a Climb went. One of exactly four values:
+- **Flash** — topped on the first try.
+- **Send** — topped, after earlier tries.
+- **Repeat** — topped a climb already sent before.
+- **Attempt** — tried and did not top.
+_Avoid_: result, status.
+
 **Ascent**:
-A single successful indoor climb, recorded as `{ when, discipline, grade }`,
-always within a Session. Every stored record is a success by definition — there
-is no concept of a failed or partial attempt.
-_Avoid_: send, entry, log line, attempt (an "attempt" implies possible failure,
-which we never record).
+A Climb that topped out: a flash, send, or repeat. An attempt is never an
+Ascent. Hardest-grade measures (Progress, a session's top grade) count only
+Ascents.
+_Avoid_: using "ascent" for an attempt, or for any Climb regardless of outcome.
 
 **Discipline**:
-The style of a given Ascent. One of exactly three values.
+The style of a given Climb. One of exactly three values.
 _Avoid_: type, category, style.
 
 **Bouldering**:

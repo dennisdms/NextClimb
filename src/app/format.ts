@@ -2,6 +2,7 @@
  * Pure formatters for session and climb times. Safe to import from server
  * components; only call the date formatters client-side (see useHydrated).
  */
+import { type Outcome, outcomeCount, STRONGEST_FIRST } from "@/domain/outcome";
 
 export const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -44,4 +45,14 @@ export function formatSessionSpan(startedAt: Date, endedAt: Date | null): string
 /** "1 climb", "7 climbs". */
 export function climbCount(n: number): string {
   return `${n} ${n === 1 ? "climb" : "climbs"}`;
+}
+
+/**
+ * A climb tally by outcome, strongest first, skipping outcomes with none:
+ * "2 flashes · 1 send · 3 attempts".
+ */
+export function outcomeBreakdown(counts: Record<Outcome, number>): string {
+  return STRONGEST_FIRST.filter((o) => counts[o] > 0)
+    .map((o) => outcomeCount(o, counts[o]))
+    .join(" · ");
 }

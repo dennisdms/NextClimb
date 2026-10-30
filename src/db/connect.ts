@@ -18,7 +18,7 @@ export function connect(path: string) {
   }
   const sqlite = new Database(path);
   sqlite.pragma("journal_mode = WAL");
-  // Ascents cascade-delete with their session (ADR-0005); make sure SQLite enforces it.
+  // Climbs cascade-delete with their session (ADR-0005); make sure SQLite enforces it.
   sqlite.pragma("foreign_keys = ON");
   const db = drizzle(sqlite, { schema });
   return { db, sqlite };

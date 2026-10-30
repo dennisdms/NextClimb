@@ -1,34 +1,37 @@
 import { type Discipline, isDiscipline } from "./discipline";
 import { type Grade, isValidGrade } from "./grades";
+import { isOutcome, type Outcome } from "./outcome";
 
 /**
- * An Ascent is a single successful indoor climb: exactly
- * `{ timestamp, discipline, grade }` (see CONTEXT.md and ADR-0001). There is no
- * outcome/attempt concept — the record existing *is* the success.
+ * A Climb is a single logged indoor climb: exactly
+ * `{ timestamp, discipline, grade, outcome }` (see CONTEXT.md and ADR-0006).
+ * A Climb whose outcome is not an attempt is an Ascent (see `isAscent`).
  */
-export type Ascent = {
+export type Climb = {
   timestamp: Date;
   discipline: Discipline;
   grade: Grade;
+  outcome: Outcome;
 };
 
 export type ParseResult =
-  | { ok: true; value: Ascent }
+  | { ok: true; value: Climb }
   | { ok: false; error: string };
 
-type RawAscentInput = {
+type RawClimbInput = {
   discipline?: unknown;
   grade?: unknown;
   timestamp?: unknown;
+  outcome?: unknown;
 };
 
 /**
- * Validate untrusted input (e.g. a submitted form) into a valid Ascent. Returns
+ * Validate untrusted input (e.g. a submitted form) into a valid Climb. Returns
  * a discriminated result rather than throwing, so callers can render the error.
- * Any extra fields are dropped: the model has room for nothing but the three.
+ * Any extra fields are dropped: the model has room for nothing but the four.
  */
-export function parseAscentInput(raw: RawAscentInput): ParseResult {
-  const { discipline, grade, timestamp } = raw;
+export function parseClimbInput(raw: RawClimbInput): ParseResult {
+  const { discipline, grade, timestamp, outcome } = raw;
 
   if (!isDiscipline(discipline)) {
     return { ok: false, error: "Pick a discipline." };
@@ -46,7 +49,11 @@ export function parseAscentInput(raw: RawAscentInput): ParseResult {
     return { ok: false, error: "Enter a valid date and time." };
   }
 
-  return { ok: true, value: { timestamp: when, discipline, grade } };
+  if (!isOutcome(outcome)) {
+    return { ok: false, error: "Pick how the climb went." };
+  }
+
+  return { ok: true, value: { timestamp: when, discipline, grade, outcome } };
 }
 
 function toDate(value: unknown): Date | null {

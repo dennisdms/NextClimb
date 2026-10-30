@@ -1,31 +1,31 @@
-import { type Ascent, parseAscentInput } from "./ascent";
-import { groupIntoSessions, type Session } from "./session";
+import { type Climb, parseClimbInput } from "./climb";
+import type { Session } from "./session";
 
-/** A session together with its ascents — the unit of export and import. */
-export type SessionWithAscents = Session & { ascents: Ascent[] };
+/** A session together with its climbs — the unit of export and import. */
+export type SessionWithClimbs = Session & { climbs: Climb[] };
 
-const CSV_HEADER = "session,session_start,session_end,timestamp,discipline,grade";
-// The pre-sessions export format (ADR-0001), still accepted on import.
-const LEGACY_HEADER = "timestamp,discipline,grade";
+const CSV_HEADER = "session,session_start,session_end,timestamp,discipline,grade,outcome";
+const FIELD_COUNT = CSV_HEADER.split(",").length;
 
 /**
- * Serialize sessions to CSV, one row per ascent, in whatever order they're
+ * Serialize sessions to CSV, one row per climb, in whatever order they're
  * given (callers decide ordering — this only formats). Each row repeats its
  * session's bounds; `session` is a 1-based sequence number that groups rows
  * back into sessions on import. `session_end` is empty for an active session.
  * Timestamps are ISO 8601 for an unambiguous, round-trippable export. A session
- * without ascents has no rows, so it is not exported.
+ * without climbs has no rows, so it is not exported.
  */
-export function sessionsToCsv(sessions: readonly SessionWithAscents[]): string {
+export function sessionsToCsv(sessions: readonly SessionWithClimbs[]): string {
   const rows = sessions.flatMap((session, index) =>
-    session.ascents.map((ascent) =>
+    session.climbs.map((climb) =>
       [
         String(index + 1),
         session.startedAt.toISOString(),
         session.endedAt?.toISOString() ?? "",
-        ascent.timestamp.toISOString(),
-        ascent.discipline,
-        ascent.grade,
+        climb.timestamp.toISOString(),
+        climb.discipline,
+        climb.grade,
+        climb.outcome,
       ]
         .map(csvField)
         .join(","),
@@ -40,15 +40,15 @@ function csvField(value: string): string {
 }
 
 export type ImportResult =
-  | { ok: true; sessions: SessionWithAscents[] }
+  | { ok: true; sessions: SessionWithClimbs[] }
   | { ok: false; error: string };
 
 /**
- * Parse an exported CSV back into sessions, validating every row. Accepts the
- * current format and the legacy `timestamp,discipline,grade` one; legacy
- * ascents are grouped into ended sessions by `groupIntoSessions`, the same rule
- * the sessions migration used. Fails on the first invalid row, so an import is
- * all-or-nothing. Sessions come back oldest-first.
+ * Parse an exported CSV back into sessions, validating every row. Only the
+ * current export format is accepted; an older export needs its header and an
+ * `outcome` column brought up to date by hand first (ADR-0006). Fails on the
+ * first invalid row, so an import is all-or-nothing. Sessions come back
+ * oldest-first.
  */
 export function parseCsvImport(text: string): ImportResult {
   const records = parseCsv(text.replace(/^﻿/, "")).filter(
@@ -59,65 +59,32 @@ export function parseCsvImport(text: string): ImportResult {
   }
 
   const header = records[0].map((field) => field.trim().toLowerCase()).join(",");
-  const body = records.slice(1);
-  if (header === LEGACY_HEADER) return parseLegacy(body);
-  if (header === CSV_HEADER) return parseCurrent(body);
-  return {
-    ok: false,
-    error: `Unrecognized header. Expected "${CSV_HEADER}" (or the older "${LEGACY_HEADER}").`,
-  };
-}
-
-/** Line number of a body record in the file, for error messages (header is line 1). */
-const lineOf = (index: number) => index + 2;
-
-function parseAscent(fields: string[], index: number) {
-  const [timestamp, discipline, grade] = fields;
-  const parsed = parseAscentInput({ timestamp, discipline, grade });
-  return parsed.ok
-    ? parsed
-    : { ok: false as const, error: `Row ${lineOf(index)}: ${parsed.error}` };
-}
-
-function parseLegacy(body: string[][]): ImportResult {
-  const ascents: Ascent[] = [];
-  for (const [index, record] of body.entries()) {
-    if (record.length !== 3) {
-      return { ok: false, error: `Row ${lineOf(index)}: expected 3 fields, found ${record.length}.` };
-    }
-    const parsed = parseAscent(record, index);
-    if (!parsed.ok) return parsed;
-    ascents.push(parsed.value);
+  if (header !== CSV_HEADER) {
+    return { ok: false, error: `Unrecognized header. Expected "${CSV_HEADER}".` };
   }
-  const sessions = groupIntoSessions(ascents).map((group) => ({
-    startedAt: group[0].timestamp,
-    endedAt: group[group.length - 1].timestamp,
-    ascents: group,
-  }));
-  return { ok: true, sessions };
-}
 
-function parseCurrent(body: string[][]): ImportResult {
-  const byKey = new Map<string, SessionWithAscents>();
-  for (const [index, record] of body.entries()) {
-    if (record.length !== 6) {
-      return { ok: false, error: `Row ${lineOf(index)}: expected 6 fields, found ${record.length}.` };
+  const byKey = new Map<string, SessionWithClimbs>();
+  for (const [index, record] of records.slice(1).entries()) {
+    // Line number in the file, for error messages (the header is line 1).
+    const line = index + 2;
+    if (record.length !== FIELD_COUNT) {
+      return { ok: false, error: `Row ${line}: expected ${FIELD_COUNT} fields, found ${record.length}.` };
     }
-    const [key, start, end, ...ascentFields] = record;
-    const parsed = parseAscent(ascentFields, index);
-    if (!parsed.ok) return parsed;
+    const [key, start, end, timestamp, discipline, grade, outcome] = record;
+    const parsed = parseClimbInput({ timestamp, discipline, grade, outcome });
+    if (!parsed.ok) return { ok: false, error: `Row ${line}: ${parsed.error}` };
 
     let session = byKey.get(key);
     if (session === undefined) {
       const startedAt = new Date(start);
       const endedAt = end.trim() === "" ? null : new Date(end);
       if (Number.isNaN(startedAt.getTime()) || (endedAt && Number.isNaN(endedAt.getTime()))) {
-        return { ok: false, error: `Row ${lineOf(index)}: invalid session start or end.` };
+        return { ok: false, error: `Row ${line}: invalid session start or end.` };
       }
-      session = { startedAt, endedAt, ascents: [] };
+      session = { startedAt, endedAt, climbs: [] };
       byKey.set(key, session);
     }
-    session.ascents.push(parsed.value);
+    session.climbs.push(parsed.value);
   }
 
   const sessions = [...byKey.values()].sort(

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { StoredAscent } from "@/repo/ascents";
+import type { StoredClimb } from "@/repo/climbs";
 import type { StoredSession } from "@/repo/sessions";
-import { LogAscentForm } from "./LogAscentForm";
+import { LogClimbForm } from "./LogClimbForm";
 import { SessionStrip } from "./SessionControls";
 import { SessionSoFar } from "./SessionSoFar";
 import { latestDiscipline } from "./SessionStats";
@@ -18,19 +18,19 @@ import { latestDiscipline } from "./SessionStats";
  */
 export function ActiveSession({
   session,
-  ascents,
+  climbs,
 }: {
   session: StoredSession;
-  ascents: StoredAscent[];
+  climbs: StoredClimb[];
 }) {
-  const [discipline, setDiscipline] = useState(() => latestDiscipline(ascents));
+  const [discipline, setDiscipline] = useState(() => latestDiscipline(climbs));
   return (
     <>
-      <section aria-label="Log an ascent" className="card session-panel">
-        <SessionStrip session={session} ascents={ascents} />
-        <LogAscentForm discipline={discipline} onDisciplineChange={setDiscipline} />
+      <section aria-label="Log a climb" className="card session-panel">
+        <SessionStrip session={session} climbs={climbs} />
+        <LogClimbForm discipline={discipline} onDisciplineChange={setDiscipline} />
       </section>
-      <SessionSoFar ascents={ascents} discipline={discipline} />
+      <SessionSoFar climbs={climbs} discipline={discipline} />
     </>
   );
 }

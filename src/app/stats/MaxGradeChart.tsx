@@ -9,29 +9,35 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { Ascent } from "@/domain/ascent";
+import type { Climb } from "@/domain/climb";
 import { DISCIPLINES, type Discipline } from "@/domain/discipline";
 import { gradesFor } from "@/domain/grades";
 import { type Period } from "@/domain/period";
-import { maxGradePerPeriod, type TimeWindow, withinWindow } from "@/domain/stats";
+import { ASCENT_OUTCOMES } from "@/domain/outcome";
+import { type MaxGradePoint, maxGradePerPeriod, type TimeWindow, withinWindow } from "@/domain/stats";
 import { ChartFrame } from "../charts/ChartFrame";
 import { DisciplinePicker, PeriodToggle } from "../charts/controls";
+import { OutcomeLegend } from "../charts/OutcomeLegend";
 import { axisTick, chartColors, disciplineColor, tooltipStyle } from "../charts/theme";
+import { OutcomeIcon, OutcomeTile } from "../OutcomeIcon";
+
+/** Progress only ever plots ascents (ADR-0006), so its key has no attempt. */
 
 /**
- * Max-grade-over-time (ticket 03): the hardest send per period, per discipline —
+ * Max-grade-over-time (ticket 03): the hardest ascent per period, per discipline —
  * the core "improving or plateauing?" view. The plotted value is the grade's
  * ordinal (so the axis is evenly spaced and orders correctly); the Y ticks and
  * tooltip translate that ordinal back to the grade label. Empty periods carry a
  * `null` ordinal; `connectNulls` bridges those gaps so sparse logging (a send,
  * then a few quiet periods, then another) still reads as one continuous trend
- * line instead of collapsing into isolated dots.
+ * line instead of collapsing into isolated dots. Each dot carries the icon of
+ * how that hardest climb went (flash, send, or repeat); attempts never count.
  */
 export function MaxGradeChart({
-  ascents,
+  climbs,
   window,
 }: {
-  ascents: Ascent[];
+  climbs: Climb[];
   window: TimeWindow;
 }) {
   const [discipline, setDiscipline] = useState<Discipline>(DISCIPLINES[0]);
@@ -39,8 +45,8 @@ export function MaxGradeChart({
 
   const scale = gradesFor(discipline);
   const points = useMemo(
-    () => maxGradePerPeriod(withinWindow(ascents, window), discipline, period),
-    [ascents, window, discipline, period],
+    () => maxGradePerPeriod(withinWindow(climbs, window), discipline, period),
+    [climbs, window, discipline, period],
   );
 
   return (
@@ -68,24 +74,41 @@ export function MaxGradeChart({
           />
           <Tooltip
             {...tooltipStyle}
-            formatter={(value) => [
-              scale[value as number] ?? "—",
-              "Hardest send",
-            ]}
+            formatter={(value, _name, item) => {
+              const outcome = (item.payload as MaxGradePoint).outcome;
+              const grade = scale[value as number] ?? "—";
+              return [
+                <span key="value" className="tooltip-count" data-discipline={discipline}>
+                  {grade}
+                  {outcome ? <OutcomeTile outcome={outcome} iconSize={11} small labelled /> : null}
+                </span>,
+                "Hardest ascent",
+              ];
+            }}
           />
           <Line
             type="monotone"
             dataKey="order"
-            name="Hardest send"
+            name="Hardest ascent"
             stroke={disciplineColor(discipline)}
             strokeWidth={2.5}
-            dot={{ r: 3, fill: disciplineColor(discipline), strokeWidth: 0 }}
-            activeDot={{ r: 5 }}
+            dot={({ cx, cy, payload, index }: { cx?: number; cy?: number; payload?: MaxGradePoint; index?: number }) =>
+              payload?.outcome && cx !== undefined && cy !== undefined ? (
+                <g key={index}>
+                  <circle cx={cx} cy={cy} r={9} fill={disciplineColor(discipline)} stroke="var(--panel)" strokeWidth={2} />
+                  <OutcomeIcon outcome={payload.outcome} size={12} x={cx} y={cy} />
+                </g>
+              ) : (
+                <g key={index} />
+              )
+            }
+            activeDot={false}
             connectNulls={true}
             isAnimationActive={false}
           />
         </LineChart>
       </ChartFrame>
+      {points.length > 0 ? <OutcomeLegend discipline={discipline} outcomes={ASCENT_OUTCOMES} /> : null}
     </>
   );
 }

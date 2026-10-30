@@ -1,6 +1,15 @@
-import type { Ascent } from "./ascent";
+import type { Climb } from "./climb";
 import { DISCIPLINES, type Discipline } from "./discipline";
 import { type Grade, gradeOrder, gradesFor } from "./grades";
+import {
+  type AscentOutcome,
+  isAscent,
+  OUTCOMES,
+  type Outcome,
+  outcomeRank,
+  totalOutcomes,
+  zeroOutcomeCounts,
+} from "./outcome";
 import {
   enumeratePeriods,
   formatPeriod,
@@ -10,10 +19,10 @@ import {
 } from "./period";
 
 /**
- * Read-time aggregations over the flat ascent list. Per ADR-0003 the store keeps
- * no derived columns, so the chart views reduce ascents in application code
+ * Read-time aggregations over the flat climb list. Per ADR-0003 the store keeps
+ * no derived columns, so the chart views reduce climbs in application code
  * here, where grade *ordering* is available. Every function is pure and takes an
- * already-loaded ascent list, so it runs identically on the server or client and
+ * already-loaded climb list, so it runs identically on the server or client and
  * is unit-tested without a database. The dataset is one user's (ADR-0002), so
  * reducing it in memory is trivially cheap.
  */
@@ -40,63 +49,89 @@ export function timeWindowLabel(window: TimeWindow): string {
 }
 
 /**
- * Keep only ascents at or after the window's cut-off (measured back from `now`).
+ * Keep only climbs at or after the window's cut-off (measured back from `now`).
  * `"today"` cuts off at local midnight rather than 24 hours back, so it matches
- * the calendar day the viewer is climbing on. `"all"` returns every ascent. The
+ * the calendar day the viewer is climbing on. `"all"` returns every climb. The
  * result preserves input order.
  */
 export function withinWindow(
-  ascents: readonly Ascent[],
+  climbs: readonly Climb[],
   window: TimeWindow,
   now: Date = new Date(),
-): Ascent[] {
+): Climb[] {
   if (window === "all") {
-    return [...ascents];
+    return [...climbs];
   }
   const cutoff =
     window === "today"
       ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
       : now.getTime() - WINDOW_DAYS[window] * 24 * 60 * 60 * 1000;
-  return ascents.filter((a) => a.timestamp.getTime() >= cutoff);
+  return climbs.filter((c) => c.timestamp.getTime() >= cutoff);
 }
 
-export type PyramidBar = { grade: Grade; count: number; isTarget: boolean };
+/**
+ * The grade ordinal of a discipline's hardest ascent among `climbs`, or -1
+ * when it has none. Attempts never count (ADR-0006).
+ */
+export function hardestAscentOrder(climbs: readonly Climb[], discipline: Discipline): number {
+  let hardest = -1;
+  for (const climb of climbs) {
+    if (climb.discipline !== discipline || !isAscent(climb)) continue;
+    hardest = Math.max(hardest, gradeOrder(discipline, climb.grade));
+  }
+  return hardest;
+}
+
+export type PyramidBar = {
+  grade: Grade;
+  /** Every climb at this grade, attempts included. */
+  count: number;
+  /** Climbs at this grade per outcome; they sum to `count`. */
+  counts: Record<Outcome, number>;
+  isTarget: boolean;
+};
 
 /**
- * Count of ascents per grade for one discipline, in scale order (ticket 02).
- * Only one discipline's grades are counted, because grades on different scales
- * are not comparable and cannot share an axis. Grades between the easiest and
- * hardest sent are included even at zero, so the pyramid's shape (a broad base
- * narrowing upward) is visible instead of collapsing out the gaps. Returns `[]`
- * when the discipline has no ascents.
+ * Count of climbs per grade for one discipline, in scale order, broken down by
+ * outcome (ticket 02, ADR-0006). Only one discipline's grades are counted,
+ * because grades on different scales are not comparable and cannot share an
+ * axis. Grades between the easiest and hardest climbed are included even at
+ * zero, so the pyramid's shape (a broad base narrowing upward) is visible
+ * instead of collapsing out the gaps. Returns `[]` when the discipline has no
+ * climbs.
  *
- * The row one grade above the hardest send is appended as the `isTarget` bar —
- * the next grade to aim for — always at count 0, so the view can flag it. It is
- * omitted when the hardest send is already the scale ceiling (no grade above).
+ * The row one grade above the hardest *ascent* is the `isTarget` bar — the next
+ * grade to top. It is appended (at count 0) when nothing has been climbed
+ * there; when attempts already reach it, that existing row is flagged instead.
+ * There is no target when the hardest ascent is the scale ceiling, or when the
+ * discipline has only attempts.
  */
 export function gradePyramid(
-  ascents: readonly Ascent[],
+  climbs: readonly Climb[],
   discipline: Discipline,
 ): PyramidBar[] {
   const scale = gradesFor(discipline);
-  const counts = new Array<number>(scale.length).fill(0);
+  const counts = scale.map(() => zeroOutcomeCounts());
   let lowest = scale.length;
   let highest = -1;
 
-  for (const ascent of ascents) {
-    if (ascent.discipline !== discipline) continue;
-    const order = gradeOrder(discipline, ascent.grade);
-    counts[order] += 1;
+  for (const climb of climbs) {
+    if (climb.discipline !== discipline) continue;
+    const order = gradeOrder(discipline, climb.grade);
+    counts[order][climb.outcome] += 1;
     if (order < lowest) lowest = order;
     if (order > highest) highest = order;
   }
 
   if (highest === -1) return [];
 
-  const top = Math.min(highest + 1, scale.length - 1);
+  const hardest = hardestAscentOrder(climbs, discipline);
+  const target = hardest === -1 || hardest === scale.length - 1 ? -1 : hardest + 1;
+  const top = Math.max(highest, target);
   const bars: PyramidBar[] = [];
   for (let i = lowest; i <= top; i++) {
-    bars.push({ grade: scale[i], count: counts[i], isTarget: i > highest });
+    const count = totalOutcomes(counts[i]);
+    bars.push({ grade: scale[i], count, counts: counts[i], isTarget: i === target });
   }
   return bars;
 }
@@ -105,101 +140,113 @@ export type MaxGradePoint = {
   /** Bucket start (drives ordering and the axis label). */
   start: Date;
   label: string;
-  /** Hardest grade sent in the period, or `null` when nothing was sent. */
+  /** Hardest grade topped in the period, or `null` when nothing was topped. */
   grade: Grade | null;
   /** That grade's ordinal within the discipline, or `null` — the plotted value. */
   order: number | null;
+  /** How that hardest climb went (the best, on a tie), or `null`. */
+  outcome: AscentOutcome | null;
 };
 
 /**
- * The hardest send in each period for one discipline (ticket 03). "Hardest" is
- * computed from true grade ordering, never a string sort. Periods run gap-free
- * from the first to the last ascent of the discipline; a period with no ascents
- * yields `grade: null` so the line can break there rather than interpolate a
- * misleading climb between two real points. Returns `[]` when the discipline has
- * no ascents.
+ * The hardest ascent in each period for one discipline (ticket 03). Attempts
+ * never count (ADR-0006). "Hardest" is computed from true grade ordering, never
+ * a string sort; between equally hard ascents the better outcome is reported
+ * (flash, then send, then repeat). Periods run gap-free from the first to the
+ * last ascent of the discipline; a period with no ascents yields `grade: null`
+ * so the line can break there rather than interpolate a misleading climb
+ * between two real points. Returns `[]` when the discipline has no ascents.
  */
 export function maxGradePerPeriod(
-  ascents: readonly Ascent[],
+  climbs: readonly Climb[],
   discipline: Discipline,
   period: Period,
 ): MaxGradePoint[] {
-  const scoped = ascents.filter((a) => a.discipline === discipline);
+  const scoped = climbs.filter(isAscent).filter((c) => c.discipline === discipline);
   if (scoped.length === 0) return [];
 
-  // Hardest ordinal seen in each bucket, keyed by the bucket.
-  const maxByBucket = new Map<string, number>();
+  // Hardest (ordinal, outcome) seen in each bucket, keyed by the bucket.
+  const maxByBucket = new Map<string, { order: number; outcome: AscentOutcome }>();
   let min = scoped[0].timestamp;
   let max = scoped[0].timestamp;
-  for (const ascent of scoped) {
-    const key = periodKey(ascent.timestamp, period);
-    const order = gradeOrder(discipline, ascent.grade);
+  for (const climb of scoped) {
+    const key = periodKey(climb.timestamp, period);
+    const order = gradeOrder(discipline, climb.grade);
+    const outcome = climb.outcome;
     const current = maxByBucket.get(key);
-    if (current === undefined || order > current) {
-      maxByBucket.set(key, order);
+    if (
+      current === undefined ||
+      order > current.order ||
+      (order === current.order && outcomeRank(outcome) > outcomeRank(current.outcome))
+    ) {
+      maxByBucket.set(key, { order, outcome });
     }
-    if (ascent.timestamp.getTime() < min.getTime()) min = ascent.timestamp;
-    if (ascent.timestamp.getTime() > max.getTime()) max = ascent.timestamp;
+    if (climb.timestamp.getTime() < min.getTime()) min = climb.timestamp;
+    if (climb.timestamp.getTime() > max.getTime()) max = climb.timestamp;
   }
 
   const scale = gradesFor(discipline);
   return enumeratePeriods(min, max, period).map((start) => {
-    const order = maxByBucket.get(periodKey(start, period)) ?? null;
+    const best = maxByBucket.get(periodKey(start, period));
     return {
       start,
       label: formatPeriod(start, period),
-      grade: order === null ? null : scale[order],
-      order,
+      grade: best ? scale[best.order] : null,
+      order: best?.order ?? null,
+      outcome: best?.outcome ?? null,
     };
   });
 }
 
+/** The data key of one discipline × outcome band in a `VolumePoint`. */
+export type VolumeKey = `${Discipline}:${Outcome}`;
+
+export function volumeKey(discipline: Discipline, outcome: Outcome): VolumeKey {
+  return `${discipline}:${outcome}`;
+}
+
 /**
- * A period's ascent counts, broken out per discipline so the volume bars can
- * stack by discipline. Every discipline is always keyed (unselected ones stay 0),
- * so a `<Bar>` for any discipline resolves a value on every point.
+ * A period's climb counts, broken out per discipline and outcome so the volume
+ * bars can stack one mark per outcome within each discipline's band. Every
+ * key is always present (unselected disciplines stay 0), so a `<Bar>` for any
+ * band resolves a value on every point.
  */
-export type VolumePoint = { start: Date; label: string } & Record<
-  Discipline,
-  number
->;
+export type VolumePoint = { start: Date; label: string } & Record<VolumeKey, number>;
 
-const zeroCounts = (): Record<Discipline, number> =>
-  Object.fromEntries(DISCIPLINES.map((d) => [d, 0])) as Record<
-    Discipline,
-    number
-  >;
+const zeroCounts = (): Record<VolumeKey, number> =>
+  Object.fromEntries(
+    DISCIPLINES.flatMap((d) => OUTCOMES.map((o) => [volumeKey(d, o), 0])),
+  ) as Record<VolumeKey, number>;
 
 /**
- * Ascents per period, split by discipline (ticket 04), independent of grade.
- * Only the chosen disciplines are counted; each period carries a per-discipline
- * breakdown so the chart stacks one color band per discipline. Buckets use the
- * same period definition as `maxGradePerPeriod`, so the two charts line up. Empty
- * periods appear with all-zero counts (a gap in the bars). Returns `[]` when
- * nothing matches.
+ * Climbs per period, split by discipline and outcome (ticket 04), independent
+ * of grade. Attempts count: volume is time on the wall, not just tops. Only the
+ * chosen disciplines are counted. Buckets use the same period definition as
+ * `maxGradePerPeriod`, so the two charts line up. Empty periods appear with
+ * all-zero counts (a gap in the bars). Returns `[]` when nothing matches.
  */
 export function volumePerPeriod(
-  ascents: readonly Ascent[],
+  climbs: readonly Climb[],
   disciplines: readonly Discipline[],
   period: Period,
 ): VolumePoint[] {
   const included = new Set(disciplines);
-  const scoped = ascents.filter((a) => included.has(a.discipline));
+  const scoped = climbs.filter((c) => included.has(c.discipline));
   if (scoped.length === 0) return [];
 
-  const countsByBucket = new Map<string, Record<Discipline, number>>();
+  const countsByBucket = new Map<string, Record<VolumeKey, number>>();
   let min = scoped[0].timestamp;
   let max = scoped[0].timestamp;
-  for (const ascent of scoped) {
-    const key = periodKey(ascent.timestamp, period);
+  for (const climb of scoped) {
+    const key = periodKey(climb.timestamp, period);
     let counts = countsByBucket.get(key);
     if (counts === undefined) {
       counts = zeroCounts();
       countsByBucket.set(key, counts);
     }
-    counts[ascent.discipline] += 1;
-    if (ascent.timestamp.getTime() < min.getTime()) min = ascent.timestamp;
-    if (ascent.timestamp.getTime() > max.getTime()) max = ascent.timestamp;
+    counts[volumeKey(climb.discipline, climb.outcome)] += 1;
+    if (climb.timestamp.getTime() < min.getTime()) min = climb.timestamp;
+    if (climb.timestamp.getTime() > max.getTime()) max = climb.timestamp;
   }
 
   return enumeratePeriods(min, max, period).map((start) => ({

@@ -1,6 +1,6 @@
 /**
  * Time bucketing for the over-time charts. Both the max-grade view (ticket 03)
- * and the volume view (ticket 04) group ascents into periods, and they must
+ * and the volume view (ticket 04) group climbs into periods, and they must
  * bucket identically so the two charts read consistently — so the definition of
  * a period lives here, in one place, rather than in each view.
  *
@@ -35,7 +35,7 @@ export function startOfPeriod(date: Date, period: Period): Date {
 }
 
 /**
- * A stable string key for the bucket `date` falls in — used to group ascents.
+ * A stable string key for the bucket `date` falls in — used to group climbs.
  * Month: `"YYYY-MM"`; week: the Monday's date `"YYYY-MM-DD"`.
  */
 export function periodKey(date: Date, period: Period): string {

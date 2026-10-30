@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { db } from "@/db/client";
-import { listAscents } from "@/repo/ascents";
+import { listClimbs } from "@/repo/climbs";
 import { listSessions } from "@/repo/sessions";
 import { SessionSummaryLine } from "../SessionSummary";
 import { StatsView } from "./StatsView";
 
-// Read fresh each visit so a just-logged ascent shows up in the charts.
+// Read fresh each visit so a just-logged climb shows up in the charts.
 export const dynamic = "force-dynamic";
 
 /**
@@ -14,12 +14,12 @@ export const dynamic = "force-dynamic";
  * session in progress, the Log page where it is being recorded.
  */
 export default function StatsPage() {
-  const ascents = listAscents(db);
+  const climbs = listClimbs(db);
   const sessions = listSessions(db);
 
   return (
     <>
-      <StatsView ascents={ascents} />
+      <StatsView climbs={climbs} />
       <section aria-labelledby="widget-history" className="card">
         <h2 id="widget-history" className="widget-title">History</h2>
         {sessions.length === 0 ? (
