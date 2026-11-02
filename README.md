@@ -38,3 +38,5 @@ docker run --rm -p 3000:3000 -v "$PWD/data:/data" climbs:dev
 
 `DATABASE_URL` — path to the SQLite file. Defaults to `./data/climbs.db`
 locally and `/data/climbs.db` in the container. No other config needed.
+
+<!-- push test -->
