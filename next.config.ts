@@ -11,9 +11,14 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "10mb" },
   },
-  // Dev only: let `next dev` serve its assets and HMR to a phone reaching it
-  // over `tailscale serve` (https://denniss-pc.tailde7673.ts.net).
-  allowedDevOrigins: ["denniss-pc.tailde7673.ts.net"],
+  // Dev only: hosts other than localhost (e.g. a `tailscale serve` URL) that
+  // `next dev` may serve its assets and HMR to. Without this, pages from such a
+  // host render but never hydrate. Per machine, so it comes from the
+  // environment (set it in the gitignored .env.local) rather than the repo.
+  allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter(Boolean),
   // The pyramid, progress, and volume views were merged into /stats; keep old
   // bookmarks and installed-PWA deep links working.
   async redirects() {

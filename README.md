@@ -38,3 +38,12 @@ docker run --rm -p 3000:3000 -v "$PWD/data:/data" climbs:dev
 
 `DATABASE_URL` — path to the SQLite file. Defaults to `./data/climbs.db`
 locally and `/data/climbs.db` in the container. No other config needed.
+
+`ALLOWED_DEV_ORIGINS` — dev only: comma-separated hosts other than localhost
+that `pnpm dev` may serve to, e.g. when opening it from another device over
+`tailscale serve`. Without it, the page loads from such a host but its buttons
+do nothing. Set it in `.env.local` (gitignored):
+
+```sh
+ALLOWED_DEV_ORIGINS=my-machine.tailnet.ts.net
+```
