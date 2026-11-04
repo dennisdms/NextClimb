@@ -43,7 +43,7 @@ spec:
               mountPath: /data
       containers:
         - name: rockclimbing-tracker
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:cc28637
+          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:9b97bd7
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
