@@ -122,12 +122,15 @@ function PyramidRow({ bar, maxCount, tipBelow }: { bar: Bar; maxCount: number; t
 function PyramidBar({ counts, maxCount }: { counts: Record<Outcome, number>; maxCount: number }) {
   const total = totalOutcomes(counts);
   // Each half of the bar holds half of every outcome, tip to core; the core
-  // flash segment spans both halves.
+  // (the strongest outcome climbed, flash when there is one) is one segment
+  // spanning both halves, so the bar never splits at the midline.
   // OUTCOMES runs weakest to strongest, which is tip to core.
-  const half = OUTCOMES.filter((o) => o !== "flash" && counts[o] > 0);
+  const present = OUTCOMES.filter((o) => counts[o] > 0);
+  const core = present[present.length - 1];
+  const half = present.slice(0, -1);
   const segments = [
     ...half.map((o) => ({ outcome: o, grow: counts[o] / 2, key: `l-${o}` })),
-    ...(counts.flash > 0 ? [{ outcome: "flash" as const, grow: counts.flash, key: "core" }] : []),
+    { outcome: core, grow: counts[core], key: "core" },
     ...[...half].reverse().map((o) => ({ outcome: o, grow: counts[o] / 2, key: `r-${o}` })),
   ];
 
