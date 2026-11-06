@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { StoredClimb } from "@/repo/climbs";
 import type { StoredSession } from "@/repo/sessions";
 import { LogClimbForm } from "./LogClimbForm";
-import { SessionStrip } from "./SessionControls";
+import { SessionStrip, useAutoEnd } from "./SessionControls";
 import { SessionSoFar } from "./SessionSoFar";
 import { latestDiscipline } from "./SessionStats";
 
@@ -19,10 +19,13 @@ import { latestDiscipline } from "./SessionStats";
 export function ActiveSession({
   session,
   climbs,
+  endsAt,
 }: {
   session: StoredSession;
   climbs: StoredClimb[];
+  endsAt: Date | null;
 }) {
+  useAutoEnd(endsAt);
   const [discipline, setDiscipline] = useState(() => latestDiscipline(climbs));
   return (
     <>

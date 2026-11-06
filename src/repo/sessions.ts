@@ -1,7 +1,7 @@
 import { desc, eq, isNull } from "drizzle-orm";
 import { climbs, sessions } from "@/db/schema";
 import type { SessionWithClimbs } from "@/domain/csv";
-import { fitBounds } from "@/domain/session";
+import { type AutoEndMinutes, autoEndAt, fitBounds } from "@/domain/session";
 import {
   climbValues,
   type Conn,
@@ -29,9 +29,39 @@ export function startSession(db: Db, now: Date): StoredSession {
   return db.transaction((tx) => {
     const active = getActiveSession(tx);
     if (active) return active;
-    const row = tx.insert(sessions).values({ startedAt: now, endedAt: null }).returning().get();
+    const row = tx.insert(sessions).values({ startedAt: now, endedAt: null, lastActiveAt: now }).returning().get();
     return toStoredSession(row);
   });
+}
+
+/** Record activity on a session, pushing back its auto-end. */
+export function touchSession(db: Conn, id: number, now: Date): void {
+  db.update(sessions).set({ lastActiveAt: now }).where(eq(sessions.id, id)).run();
+}
+
+export type AutoEndCheck =
+  | { status: "none" }
+  | { status: "ended"; id: number }
+  | { status: "active"; session: StoredSession; endsAt: Date | null };
+
+/**
+ * The active session, after ending it if idle past `minutes` (ADR-0007).
+ * `endsAt` is when it will auto-end.
+ */
+export function autoEndIdleSession(db: Db, now: Date, minutes: AutoEndMinutes): AutoEndCheck {
+  const row = db.select().from(sessions).where(isNull(sessions.endedAt)).get();
+  if (!row) return { status: "none" };
+  const times = db
+    .select({ timestamp: climbs.timestamp })
+    .from(climbs)
+    .where(eq(climbs.sessionId, row.id))
+    .all();
+  const endsAt = autoEndAt(row, times, minutes);
+  if (endsAt !== null && now.getTime() >= endsAt.getTime()) {
+    endSession(db, row.id);
+    return { status: "ended", id: row.id };
+  }
+  return { status: "active", session: toStoredSession(row), endsAt };
 }
 
 /**

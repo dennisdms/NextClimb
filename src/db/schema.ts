@@ -9,6 +9,8 @@ import { OUTCOMES } from "@/domain/outcome";
  *
  * Both bounds are stored as integer epoch-ms like `climbs.timestamp`, so they
  * sort chronologically at the database level.
+ *
+ * `lastActiveAt` is the last write to the session, for auto-ending (ADR-0007).
  */
 export const sessions = sqliteTable(
   "sessions",
@@ -16,6 +18,7 @@ export const sessions = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+    lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
   },
   (table) => [index("sessions_started_at_idx").on(table.startedAt)],
 );
@@ -44,6 +47,12 @@ export const climbs = sqliteTable(
     index("climbs_session_id_idx").on(table.sessionId),
   ],
 );
+
+/** User preferences as key/value pairs; a missing key takes its default. */
+export const preferences = sqliteTable("preferences", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
 
 export type SessionRow = typeof sessions.$inferSelect;
 export type ClimbRow = typeof climbs.$inferSelect;

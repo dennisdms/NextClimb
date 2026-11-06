@@ -10,7 +10,8 @@ otherwise keeps the model deliberately flat.
 One visit to the wall. The climber starts a session before logging anything and
 ends it when done; ending sets its end to the time of the last climb (a session
 ended with no climbs is discarded). At most one session is in progress at a
-time. History is a list of sessions. See ADR-0005.
+time; one left idle (an hour by default) ends itself. History is a list of
+sessions. See ADR-0005, ADR-0007.
 _Avoid_: visit, workout, day (a session is not tied to a calendar day).
 
 **Climb**:

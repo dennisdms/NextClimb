@@ -134,3 +134,33 @@ export function monthTotals(
   }
   return totals;
 }
+
+/** Minutes an idle session runs before auto-ending (ADR-0007); `null` is off. */
+export type AutoEndMinutes = number | null;
+
+export const AUTO_END_OPTIONS: readonly AutoEndMinutes[] = [30, 60, 120, 180, 240, null];
+
+export const DEFAULT_AUTO_END_MINUTES: AutoEndMinutes = 60;
+
+/** `undefined` unless `raw` is one of the options. */
+export function parseAutoEnd(raw: unknown): AutoEndMinutes | undefined {
+  if (raw === "off" || raw === null) return null;
+  const minutes = typeof raw === "string" ? Number(raw) : raw;
+  return AUTO_END_OPTIONS.includes(minutes as number) ? (minutes as number) : undefined;
+}
+
+/**
+ * When an active session auto-ends: `minutes` after the latest of its start,
+ * last write and climbs. Climb times cover sessions without `lastActiveAt`.
+ */
+export function autoEndAt(
+  session: Session & { lastActiveAt: Date | null },
+  climbs: readonly Pick<Climb, "timestamp">[],
+  minutes: AutoEndMinutes,
+): Date | null {
+  if (minutes === null) return null;
+  const times = [session.startedAt, session.lastActiveAt, ...climbs.map((c) => c.timestamp)]
+    .filter((d) => d !== null)
+    .map((d) => d.getTime());
+  return new Date(Math.max(...times) + minutes * 60_000);
+}

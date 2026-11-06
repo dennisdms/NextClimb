@@ -1,5 +1,6 @@
 import { db } from "@/db/client";
-import { getActiveSession, getSession, listSessions } from "@/repo/sessions";
+import { autoEndIdleSession, getSession, listSessions } from "@/repo/sessions";
+import { getAutoEndMinutes } from "@/repo/preferences";
 import { ActiveSession } from "./ActiveSession";
 import { IdleLog } from "./IdleLog";
 
@@ -18,9 +19,9 @@ const RECENT_MS = 40 * 24 * 60 * 60 * 1000;
  * log form under the session's clocks, then the session so far.
  */
 export default function Home() {
-  const active = getActiveSession(db);
+  const check = autoEndIdleSession(db, new Date(), getAutoEndMinutes(db));
 
-  if (!active) {
+  if (check.status !== "active") {
     const ended = listSessions(db).filter((s) => s.endedAt !== null);
     const since = Date.now() - RECENT_MS;
     const recent = ended
@@ -29,8 +30,9 @@ export default function Home() {
     return <IdleLog last={ended[0] ?? null} recent={recent} />;
   }
 
+  const { session: active, endsAt } = check;
   const session = getSession(db, active.id);
   const climbs = session?.climbs ?? [];
 
-  return <ActiveSession session={active} climbs={climbs} />;
+  return <ActiveSession session={active} climbs={climbs} endsAt={endsAt} />;
 }

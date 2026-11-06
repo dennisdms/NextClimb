@@ -1349,6 +1349,10 @@ input[type="datetime-local"]:hover {
   flex-direction: column;
   gap: 0.6rem;
 }
+/* Space between groups. */
+.setting-list + .widget-title {
+  margin-top: 1.5rem;
+}
 .setting-row {
   display: flex;
   align-items: center;
@@ -1410,6 +1414,22 @@ input[type="datetime-local"]:hover {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* A row containing a control rather than being one. */
+.setting-row-field {
+  cursor: default;
+}
+.setting-row-field:hover {
+  filter: none;
+}
+.setting-row-field:active {
+  transform: none;
+}
+.setting-select {
+  flex: none;
+  width: auto;
+  cursor: pointer;
 }
 
 /* Import result, under the Import row. */

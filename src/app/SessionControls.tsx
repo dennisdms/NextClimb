@@ -73,6 +73,28 @@ function useNow() {
   return now;
 }
 
+/**
+ * Refresh once `endsAt` passes, so the server auto-ends the session (ADR-0007).
+ * Also checks on returning to the foreground, where timers may not have fired.
+ */
+export function useAutoEnd(endsAt: Date | null) {
+  const router = useRouter();
+  const deadline = endsAt?.getTime() ?? null;
+  useEffect(() => {
+    if (deadline === null) return;
+    const check = () => {
+      if (Date.now() >= deadline) router.refresh();
+    };
+    // A second late, so the server agrees the deadline has passed.
+    const id = window.setTimeout(check, Math.max(0, deadline - Date.now()) + 1000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [deadline, router]);
+}
+
 /** A running clock ("42:13") for a span of `ms`. */
 function Clock({ ms, className }: { ms: number; className?: string }) {
   return (

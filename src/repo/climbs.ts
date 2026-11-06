@@ -2,8 +2,8 @@ import { desc, eq } from "drizzle-orm";
 import { climbs, sessions } from "@/db/schema";
 import type { Climb } from "@/domain/climb";
 import type { Session } from "@/domain/session";
-import { climbValues, type Conn, type Db, type StoredClimb, type StoredSession, toStoredClimb } from "./rows";
-import { getActiveSession, refitSession } from "./sessions";
+import { climbValues, type Conn, type Db, type StoredClimb, type StoredSession, toStoredClimb, toStoredSession } from "./rows";
+import { getActiveSession, refitSession, touchSession } from "./sessions";
 
 /**
  * The query layer for climbs — together with ./sessions the only place that
@@ -15,7 +15,7 @@ export type { Db, StoredClimb } from "./rows";
  * Persist a validated Climb into a session and return the stored row. The
  * session's start moves earlier if the climb is backdated before it.
  */
-export function createClimb(db: Db, sessionId: number, input: Climb): StoredClimb {
+export function createClimb(db: Db, sessionId: number, input: Climb, now = new Date()): StoredClimb {
   return db.transaction((tx) => {
     const row = tx
       .insert(climbs)
@@ -23,6 +23,7 @@ export function createClimb(db: Db, sessionId: number, input: Climb): StoredClim
       .returning()
       .get();
     refitSession(tx, sessionId);
+    touchSession(tx, sessionId, now);
     return toStoredClimb(row);
   });
 }
@@ -33,14 +34,15 @@ export function createClimb(db: Db, sessionId: number, input: Climb): StoredClim
  * the session as it was *before* the delete, so the caller can hand it back to
  * `restoreClimb` for undo — or `null` if the climb didn't exist.
  */
-export function deleteClimb(db: Db, id: number): StoredSession | null {
+export function deleteClimb(db: Db, id: number, now = new Date()): StoredSession | null {
   return db.transaction((tx) => {
     const row = tx.select().from(climbs).where(eq(climbs.id, id)).get();
     if (!row) return null;
     const session = tx.select().from(sessions).where(eq(sessions.id, row.sessionId)).get();
     tx.delete(climbs).where(eq(climbs.id, id)).run();
     refitSession(tx, row.sessionId);
-    return session ?? null;
+    touchSession(tx, row.sessionId, now);
+    return session ? toStoredSession(session) : null;
   });
 }
 
@@ -52,7 +54,7 @@ export function deleteClimb(db: Db, id: number): StoredSession | null {
  * since become active, so there is never more than one. Restoring twice is a
  * no-op.
  */
-export function restoreClimb(db: Db, climb: StoredClimb, session: Session): void {
+export function restoreClimb(db: Db, climb: StoredClimb, session: Session, now = new Date()): void {
   db.transaction((tx) => {
     const active = getActiveSession(tx);
     const endedAt =
@@ -66,6 +68,7 @@ export function restoreClimb(db: Db, climb: StoredClimb, session: Session): void
       .onConflictDoNothing()
       .run();
     refitSession(tx, climb.sessionId);
+    touchSession(tx, climb.sessionId, now);
   });
 }
 

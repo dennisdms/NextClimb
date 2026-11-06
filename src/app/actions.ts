@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { parseClimbInput } from "@/domain/climb";
 import { parseCsvImport } from "@/domain/csv";
-import type { Session } from "@/domain/session";
+import { parseAutoEnd, type Session } from "@/domain/session";
 import {
   createClimb,
   deleteClimb as deleteClimbRow,
@@ -12,12 +12,13 @@ import {
   type StoredClimb,
 } from "@/repo/climbs";
 import {
+  autoEndIdleSession,
   deleteSession as deleteSessionRow,
   endSession as endSessionRow,
-  getActiveSession,
   replaceAllSessions,
   startSession as startSessionRow,
 } from "@/repo/sessions";
+import { getAutoEndMinutes, setAutoEndMinutes } from "@/repo/preferences";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 export type LogClimbResult = ActionResult;
@@ -66,10 +67,19 @@ export async function deleteSession(id: number): Promise<ActionResult> {
  * auto-reset — the client keeps its controlled state as the source of truth.
  */
 export async function logClimb(formData: FormData): Promise<LogClimbResult> {
-  const session = getActiveSession(db);
-  if (!session) {
-    return { ok: false, error: "Start a session first." };
+  // A stale page may still show a session that has since gone idle.
+  const check = autoEndIdleSession(db, new Date(), getAutoEndMinutes(db));
+  if (check.status !== "active") {
+    revalidateClimbPages();
+    return {
+      ok: false,
+      error:
+        check.status === "ended"
+          ? "Your session ended after sitting idle. Start a new one to keep logging."
+          : "Start a session first.",
+    };
   }
+  const { session } = check;
 
   const parsed = parseClimbInput({
     discipline: formData.get("discipline"),
@@ -113,6 +123,15 @@ export async function restoreClimb(climb: StoredClimb, session: Session): Promis
     { ...parsed.value, id: climb.id, sessionId: climb.sessionId },
     { startedAt: session.startedAt, endedAt: session.endedAt },
   );
+  revalidateClimbPages();
+  return { ok: true };
+}
+
+/** Save the auto-end preference (ADR-0007). */
+export async function setAutoEnd(value: string): Promise<ActionResult> {
+  const minutes = parseAutoEnd(value);
+  if (minutes === undefined) return { ok: false, error: "Choose one of the listed times." };
+  setAutoEndMinutes(db, minutes);
   revalidateClimbPages();
   return { ok: true };
 }
