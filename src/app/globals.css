@@ -877,20 +877,19 @@ input[type="datetime-local"]:hover {
 }
 
 /* ---- The session so far ----
-   One record under the log card: a chip per discipline climbed, the pyramid
-   for the discipline being logged, then every climb, divided by seams. */
-/* The first section opens the card, so it needs no seam. */
-.so-far > .so-far-section:first-child > .so-far-subtitle {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
+   One record under the log card: the climbs of the discipline being logged,
+   or their pyramid — a picker across the card's top switches between them. */
+.so-far-picker {
+  display: flex;
+  margin-bottom: 1rem;
 }
-.so-far .so-far-subtitle {
-  color: var(--chalk-dim);
-  font-size: 0.68rem;
-  font-weight: 500;
+.so-far-picker .segment {
+  flex: 1;
 }
-.so-far-section .empty {
+.so-far-view[hidden] {
+  display: none;
+}
+.so-far-view .empty {
   padding: 0.5rem 0 0.25rem;
 }
 .session-end {
