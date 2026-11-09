@@ -196,9 +196,9 @@ body::after {
 .page {
   max-width: 660px;
   margin: 0 auto;
-  /* Insets keep content clear of the notch/status bar (viewportFit: cover)
-     and of the fixed bottom tab bar plus the home indicator. */
-  padding: calc(1.75rem + env(safe-area-inset-top))
+  /* Insets keep content clear of the fixed bottom tab bar plus the home
+     indicator. The top clears the notch only in the installed app (below). */
+  padding: 0.9rem
     calc(1.1rem + env(safe-area-inset-right))
     calc(2rem + var(--nav-height) + env(safe-area-inset-bottom))
     calc(1.1rem + env(safe-area-inset-left));
@@ -307,11 +307,12 @@ body::after {
 
 /* ---- Log form ---- */
 .log-form {
+  /* One gutter for the top row and the tiles, so the tiles' middle seam
+     lines up under the gap between Discipline and When. */
+  --log-gap: 0.6rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  /* Align field tops so the grade select and the "when" input line up. */
-  align-items: flex-start;
+  gap: 0.85rem;
 }
 
 .field {
@@ -322,7 +323,6 @@ body::after {
   min-width: 0;
 }
 
-.field-label,
 .control legend {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -330,11 +330,6 @@ body::after {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--chalk-dim);
-}
-
-/* The discipline picker takes its own full-width row above grade/when. */
-.field-discipline {
-  flex: 1 1 100%;
 }
 
 /* Discipline picker — three coded tape options. Equal thirds where they fit;
@@ -464,52 +459,320 @@ input[type="datetime-local"]:hover {
   border-color: var(--line-strong);
 }
 
-.grade-field {
-  flex: 1 1 150px;
-}
-
-/* Primary actions — one log button per outcome. Quiet concrete controls in
-   the discipline picker's language: the label in chalk, and a small swatch in
-   the outcome's mark in the active discipline's tape. Flash and Send on top,
-   Repeat and Attempt below. */
-.outcome-buttons {
+/* The stepper: a full-width row — an arrow each end and a recessed window
+   showing the pick large with its neighbours faint either side (easier left,
+   harder right). Concrete, like the pick boxes; the pick itself sits on a
+   band tinted toward the tape. */
+.stepper {
   flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--wall-2);
+  overflow: hidden;
 }
 
-.btn-outcome {
+.stepper-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  min-height: 52px;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--panel-hi);
-  color: var(--chalk);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
+  flex: none;
+  width: 3rem;
+  border: none;
+  background: transparent;
+  color: var(--chalk-dim);
   cursor: pointer;
   transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    transform 0.05s ease;
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.stepper-arrow:hover:not(:disabled) {
+  color: var(--chalk);
+  background: var(--panel-hi);
+}
+.stepper-arrow:active:not(:disabled) svg {
+  transform: scale(0.9);
+}
+.stepper-arrow:disabled {
+  color: var(--line-strong);
+  cursor: default;
 }
 
-.btn-outcome:hover {
-  border-color: color-mix(in srgb, var(--tape) 55%, transparent);
-  background: color-mix(in srgb, var(--tape) 10%, var(--panel-hi));
+/* The wheel: a native scroll-snap strip of equal slots under a fixed center
+   band tinted toward the tape. Spacers half a viewport wide let the first and
+   last values reach the center. Each value scales and fades by --d, its
+   distance from the center in slots, set as the strip scrolls. */
+.wheel {
+  --slot: 4.75rem;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 3.5rem;
+  border-inline: 1px solid var(--line);
 }
-.btn-outcome:active {
+.wheel-band {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - var(--slot) / 2);
+  width: var(--slot);
+  background: color-mix(in srgb, var(--tape) 12%, var(--panel));
+  border-inline: 1px solid color-mix(in srgb, var(--tape) 40%, transparent);
+  pointer-events: none;
+}
+.wheel-strip {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  /* Fade the far values out at the edges. */
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+}
+.wheel-strip::-webkit-scrollbar {
+  display: none;
+}
+.wheel-strip--dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+/* The focus ring goes on the unmasked wheel: on the strip itself, the edge
+   fade would fade the ring out too. */
+.wheel-strip:focus-visible {
+  outline: none;
+}
+.wheel:has(.wheel-strip:focus-visible) {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+.wheel-spacer {
+  flex: 0 0 calc(50% - var(--slot) / 2);
+}
+.wheel-item {
+  --d: 0;
+  flex: 0 0 var(--slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  color: var(--chalk);
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transform: scale(calc(1 - min(var(--d), 2) * 0.24));
+  opacity: calc(1 - min(var(--d), 2.5) * 0.3);
+  will-change: transform, opacity;
+}
+
+.stepper-grade {
+  font-variant-numeric: tabular-nums;
+}
+.wheel-item .stepper-grade {
+  letter-spacing: -0.01em;
+}
+
+/* Outcome tiles — each logs the climb in one tap. Every ascent is the solid
+   tape with its icon and word in ink; an attempt is the empty tape outline
+   with a tape-colored x, matching the marks the climb then wears in the list
+   (DESIGN.md, Outcome Marks). Weakest to strongest, left to right, like the
+   grade wheel: Attempt, Repeat, Send, Flash. */
+.log-tiles {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--log-gap);
+}
+.log-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  min-height: 4.25rem;
+  padding: 0.5rem 0.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--shade);
+  box-shadow: var(--shade-edge);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    transform 0.05s ease;
+}
+.log-tile[data-outcome="attempt"] {
+  color: var(--chalk);
+}
+.log-tile:hover {
+  filter: brightness(1.06);
+}
+.log-tile[data-outcome="attempt"]:hover {
+  background: color-mix(in srgb, var(--tape) 10%, transparent);
+  filter: none;
+}
+.log-tile:active {
   transform: translateY(1px);
 }
-.btn-outcome:disabled {
+.log-tile:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 2px;
+}
+.log-tile:disabled {
   opacity: 0.55;
   cursor: progress;
+  filter: none;
+  transform: none;
+}
+.log-tile-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* The top row: Discipline and When side by side, each a compact "pick box"
+   showing its current value. Opened to back-date, When takes the full row. */
+.log-top {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--log-gap);
+}
+.log-top > .field {
+  min-width: 0;
+}
+.log-top > .log-when--open {
+  grid-column: 1 / -1;
+}
+.log-when-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.log-when-row input[type="datetime-local"] {
+  flex: 1;
+}
+
+/* A pick box: the current value in an input-sized box with a chevron. The
+   discipline's is a native <select> laid invisibly over it, so a tap opens
+   the phone's own picker; When's is a button that opens the time input. */
+.pick-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--wall-2);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.pick-box:hover {
+  border-color: var(--line-strong);
+}
+.pick-box:focus-visible,
+.pick-box:has(select:focus-visible) {
+  outline: 2px solid var(--steel);
+  outline-offset: 2px;
+}
+.pick-box-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pick-box-chevron {
+  flex: none;
+  color: var(--chalk-faint);
+}
+.pick-box:hover .pick-box-chevron {
+  color: var(--chalk-dim);
+}
+.pick-box .tape-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--tape);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 28%, transparent);
+}
+/* Phones: a tighter box, so "Bouldering" and "Now (12:45 PM)" both fit
+   whole without an ellipsis from about 360px up (see below for narrower). */
+@media (max-width: 479px) {
+  .pick-box {
+    gap: 0.4rem;
+    padding: 0 0.55rem;
+    font-size: 0.95rem;
+  }
+  .pick-box-chevron {
+    width: 14px;
+    height: 14px;
+  }
+}
+/* The native select covers the whole box, invisible, to take the tap. */
+.pick-box select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.when-time {
+  color: var(--chalk-dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* The narrowest phones (320–359px): When reads just "8:52 AM" in chalk, and
+   the tile labels step down, so "Attempt" and "Repeat" fit their quarters. */
+@media (max-width: 359px) {
+  .when-word,
+  .when-paren {
+    display: none;
+  }
+  .when-time {
+    color: var(--chalk);
+    font-weight: 600;
+  }
+  .log-tile {
+    font-size: 0.75rem;
+  }
+}
+/* The open time input's "Now" button: back to the clock. */
+.when-now {
+  flex: none;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--wall-2);
+  color: var(--chalk);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.when-now:hover {
+  border-color: var(--line-strong);
 }
 
 .form-error {
@@ -864,16 +1127,37 @@ input[type="datetime-local"]:hover {
   padding: 0.35rem;
 }
 
-/* The log card, headed by the session strip: the strip runs edge to edge
-   across the card's top as a well, a seam below it, so the clocks and the
-   form read as one object. */
-.session-panel {
-  overflow: clip;
-}
-.session-panel .session-strip {
-  margin: -1.35rem -1.25rem 1.35rem;
+/* The session dock: the strip in its own raised panel, stuck to the bottom
+   of the screen (above the phone tab bar) over the page. Being sticky and
+   last in the column, it settles into its own place below the last panel
+   once the page is scrolled to its end, so it never covers anything there. */
+.session-dock {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 0.6rem);
+  z-index: 5;
+  margin-top: auto;
   background: var(--wall-2);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: clip;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px -8px rgba(0, 0, 0, 0.75);
+}
+@media (min-width: 768px) {
+  .session-dock {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+/* While the dock floats over the page, keep anything scrolled into view (a
+   row tabbed to, say) clear of it: the dock is ~3.4rem tall plus its gap. */
+html:has(.session-dock) {
+  scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 4.75rem);
+}
+@media (min-width: 768px) {
+  html:has(.session-dock) {
+    scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 5.25rem);
+  }
 }
 
 /* ---- The session so far ----
@@ -1683,7 +1967,22 @@ input[type="datetime-local"]:hover {
   outline-offset: -1px;
 }
 
+/* Installed, the app draws under the translucent status bar (viewportFit:
+   cover), so the top clears the notch. In a browser tab the browser already
+   keeps the page below it, yet iOS still reports the inset — adding it there
+   left a band of empty space above the first card. */
+@media (display-mode: standalone) {
+  .page {
+    padding-top: calc(0.9rem + env(safe-area-inset-top));
+  }
+}
+
 @media (min-width: 560px) {
+  .page {
+    padding-top: 2.25rem;
+  }
+}
+@media (min-width: 560px) and (display-mode: standalone) {
   .page {
     padding-top: calc(2.25rem + env(safe-area-inset-top));
   }

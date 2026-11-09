@@ -95,6 +95,16 @@ components:
     textColor: "{colors.chalk}"
     rounded: "{rounded.sm}"
     padding: "0.6rem 0.7rem"
+  pick-box:
+    backgroundColor: "{colors.wall-2}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.sm}"
+    padding: "0 0.75rem"
+  grade-wheel:
+    backgroundColor: "{colors.wall-2}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.sm}"
+    padding: "0"
   discipline-option:
     backgroundColor: "{colors.wall-2}"
     textColor: "{colors.chalk-dim}"
@@ -166,7 +176,7 @@ Tallies (tooltips, summary rows) show each outcome as a small tile beside its
 count, never the word; screen readers hear the tile's name. Every tip is the
 app's own (`Tip.tsx`), never the browser's plain `title`, so it can carry
 tiles; it opens on hover and, on a phone, on a tap (a tap elsewhere closes it).
-The words appear where outcomes are introduced: the log buttons, the
+The words appear where outcomes are introduced: the log tiles, the
 climb rows, and the legend under every single-discipline chart. A mark too
 small to hold its icon (a thin pyramid segment, a short Volume band) shows the
 plain tape. Stacks run weakest to strongest from the bottom: attempt, repeat,
@@ -199,12 +209,14 @@ is an ascent, an empty outline is an attempt, and the icon in the middle says
 how it was topped. Neighboring marks sit apart with a small gap so each one
 reads as its own block. No stripes, textures, tints, or fades: an outcome
 never makes the tape darker or paler. The icon's shape carries the outcome, so
-color is never the only cue, and the words sit on the log buttons, climb rows,
+color is never the only cue, and the words sit on the log tiles, climb rows,
 and chart legends.
 
-**The Quiet Action Rule.** Outcome color lives in data (charts, climb rows),
-not on the controls that create it. The log buttons stay concrete; a small
-tile carries the mark.
+**The Mark-as-Button Rule.** The log tiles are the one control that wears the
+tape: each tile *is* the outcome mark the climb will carry once logged (solid
+tape and ink icon for an ascent, an empty tape outline for an attempt), so the
+tap previews the record. Every other control stays concrete; the tape on a
+control means "this logs a climb".
 
 **The Matte Rule.** No glow, no neon, no colored halos. Accents are muted and
 matte against dark concrete; emphasis comes from a color's *meaning* and from
@@ -239,11 +251,13 @@ a "technical" costume; it earns its place by marking data and measurement.
 ## Layout
 
 A single centered column, max-width 660px, generous vertical rhythm (1.5rem
-between cards), on a full-bleed dark ground. Mobile-first: the log form is a
-flex-wrap row that stacks to full width on a phone, with the three-way discipline
-picker always taking its own full-width row above grade/when so tap targets stay
-large. One breakpoint at 560px lifts the title size and lets the nav tabs shrink
-to content width. Spacing rhythm: tight within a group (0.4–0.5rem), roomy
+between cards), on a full-bleed dark ground. Mobile-first and minimal: the log
+form is three unlabelled full-width rows (see Log Form) that take the same
+shape at every width. On phones the page's top padding is a slim 0.9rem; only
+the installed app (`display-mode: standalone`, drawing under the translucent
+status bar) adds the notch's safe-area inset — in a browser tab iOS reports the
+inset although the browser already clears it. One breakpoint at 560px lifts the
+top padding and lets the nav tabs shrink to content width. Spacing rhythm: tight within a group (0.4–0.5rem), roomy
 between groups (1–1.5rem), always more space above a heading than below it.
 
 ## Elevation & Depth
@@ -275,14 +289,17 @@ pill used as the discipline marker down the left of each history row.
 
 ### Buttons
 - **Shape:** 8px radius.
-- **Outcome log buttons (primary):** A 2×2 grid replacing a single "Log"
-  button: Flash and Send on top, Repeat and Attempt below. One tap saves the
-  climb with that outcome. Quiet concrete controls in the discipline picker's
-  language: Panel-Hi fill, Strong Seam hairline, chalk Archivo 600 label, and a
-  22px tile in **its outcome mark in the active discipline's tape**, icon centered
-  (see Outcome Marks). 52px min height. Hover tints the fill and hairline
-  toward the tape. While saving, all four disable and the pressed one reads
-  "Logging…".
+- **Log tiles (primary):** One row of four, weakest to strongest left to
+  right like the grade wheel: Attempt, Repeat, Send, Flash. One tap saves the
+  climb with that outcome; there is no separate "Log" button. Each tile is its
+  outcome mark in the active discipline's tape (the Mark-as-Button Rule):
+  Repeat, Send and Flash are solid tape with a 20px icon and an Archivo 700
+  0.85rem label in near-black ink; Attempt is the empty 1.5px tape outline
+  with its tape-colored x and a chalk label. Icon over label, 4.25rem min
+  height, columns sharing the form's gutter so the middle seam sits under the
+  gap between Discipline and When. Hover brightens the tape (`brightness(1.06)`;
+  Attempt takes a 10% tape wash instead). While saving, all four disable and
+  the pressed one reads "…".
 - **Hover / Focus:** a 2px steel focus-visible ring. Active: a 1px downward
   nudge. Disabled: 55% opacity.
 - **Start session:** the play to End session's stop, and the only action on
@@ -298,7 +315,7 @@ pill used as the discipline marker down the left of each history row.
   "stop" mark (the tape-dot's shape). 44px tall. Hover brightens the hairline
   and deepens the tint to at most 16% (deeper drops the label under 4.5:1);
   active, focus and disabled follow the primary button. Deliberately never
-  solid, so it never outshouts the log buttons. Reads "Discard session" when
+  solid, so it never outshouts the log tiles. Reads "Discard session" when
   there are no climbs. Its accessible name is always the full phrase, even
   when a narrow strip shortens the visible label.
 
@@ -321,12 +338,18 @@ pill used as the discipline marker down the left of each history row.
   shows a row of zeros.
 
 ### Session Strip (signature)
-- The header band of the log card during a session, so the readouts and the
-  form read as one object. It runs edge to edge across the card's top as a
-  recessed Concrete Well band with a seam below it: four readouts across the
-  width, then End session at the right, where a right thumb reaches it. Its
-  padding (0.35rem) hugs the 44px button, so the band is barely taller than it
-  and the button's 8px corners sit concentric in the card's 12px.
+- Docked at the bottom of the Log page during a session, always in reach: its
+  own raised panel (Concrete Well, Strong Seam hairline, 12px radius, a deeper
+  drop than Panel Lift since it floats over content). It is `position: sticky`
+  as the last item in the column, so it rides 0.6rem above the phone tab bar
+  (1rem above the window's bottom on desktop) over the page, and once the page
+  is scrolled to its end it settles into its own place below the last panel,
+  covering nothing. On a short page it still sits at the bottom. While it's on
+  screen, the page's bottom scroll padding clears it, so a row scrolled or
+  tabbed into view never lands beneath it. Four readouts
+  across the width, then End session at the right, where a right thumb reaches
+  it. Its padding (0.35rem) hugs the 44px button, so the panel is barely taller
+  than it and the button's 8px corners sit concentric in the panel's 12px.
 - The readouts: **Climbs** (the session's total across all disciplines, which
   is the only count on the Log page) and then the clocks read between climbs to
   time the next one: **Elapsed** (the session's running total), **Avg rest** (the mean time
@@ -364,7 +387,43 @@ pill used as the discipline marker down the left of each history row.
   chalk text; `color-scheme: dark` so the native datetime picker matches.
 - **Hover:** border shifts to Strong Seam. **Focus:** 2px steel ring.
 
+### Log Form (signature)
+- The front door during a session, and deliberately minimal: no field labels
+  (each control shows its own value and carries an accessible name), three
+  full-width rows.
+- **Row 1 — Discipline and When,** two equal **pick boxes**: an input-sized
+  (2.75rem) Concrete Well box showing the current value in Archivo 600
+  1.05rem (0.95rem with tighter padding under 480px) and a chalk-faint chevron.
+  - *Discipline* shows a tape dot (with the soft ring) and the discipline's
+    name. A native `<select>` lies invisibly over the box, so a tap opens the
+    phone's own picker. Changing it recolors the form and resets the grade to
+    the new scale's easiest.
+  - *When* reads **Now** with the current time in parentheses in Chalk Dim
+    ("Now (8:52 AM)", the device's own clock format), turning over on each
+    minute boundary. Under 360px it reads just the time ("8:52 AM") in chalk.
+    A tap opens the datetime input across the whole row (the clock pauses
+    while it's open, so a tick can't clobber a half-made entry) with a **Now**
+    button beside it to drop back to the clock, returning focus to the box;
+    logging closes it again.
+- **Row 2 — the Grade Wheel:** a chevron at each end (3rem wide) around a
+  native scroll-snap strip of equal 4.75rem slots, easier left and harder
+  right, under a fixed center band tinted toward the tape
+  (`color-mix(tape 12%, panel)`, 40% tape hairlines either side). The centered
+  value is the pick. Values are Archivo 700 1.6rem, and scale and fade with
+  their distance from the center as the strip moves; the strip's edges fade
+  out. Touch swipes get the platform's momentum and snapping (vertical swipes
+  still scroll the page); a mouse drags it and it glides to the nearest value
+  on release. Chevrons, tapping a value and the arrow/Page/Home/End keys glide
+  there; rapid chevron taps step from where the glide is heading, so two
+  quick taps move two grades. A new discipline's scale jumps without
+  animating. Reduced motion makes every glide instant. A spinbutton to
+  assistive tech.
+- **Row 3 — the Log Tiles** (see Buttons). The grade is kept after logging,
+  for a run of climbs at one grade.
+
 ### Discipline Picker (signature)
+- Used where every discipline should be in view at once — a past session's
+  Stats card. (The log form uses the compact Discipline pick box instead.)
 - Three coded options in an equal 3-column grid (a column never shrinks below
   its label, so on phones Bouldering keeps its natural width; below 360px the
   columns size to their labels with tighter spacing, so nothing spills or
@@ -392,14 +451,24 @@ pill used as the discipline marker down the left of each history row.
   chrome, not a discipline (per the Tape Code Rule).
 
 ### So Far (Log page, during a session)
-- The second of the Log page's two panels, under the log card: one untitled
+- The second of the Log page's panels, under the log card: one untitled
   card (accessible name "Session so far") holding the session record, divided
-  by seams. It has no heading or total, because the Session Strip above
+  by seams. It has no heading or total, because the docked Session Strip
   carries the climb count.
-- **Pyramid** and **Climbs:** the session pyramid
-  and the session's climbs (newest first, History Rows showing the time only)
-  for the picked discipline. The labels don't name the discipline, because the
-  picker's selected option above already does. Switching the picker shows another discipline's
+- **Pyramid**, **Timeline** and **Climbs:** the session pyramid, the session
+  timeline and the session's climbs (newest first, History Rows showing the
+  time only) for the picked discipline. The **Timeline** plots the climbs in the order climbed —
+  evenly spaced across, so a quick run of logs never piles up — and by grade
+  up (spanning just the grades climbed plus one either side). Each is its
+  outcome mark: a rounded square of solid tape with its icon, or an empty tape
+  outline for an attempt, 18px where there's room and shrinking to fit a long
+  session (below 13px it drops the icon and shows plain tape). A faint (35%)
+  tape line joins them in order. Time stays readable: a rest of 5+ minutes is
+  a dashed chalk-faint gap labelled with its length in mono ("12m"), the axis
+  names the clock time each run started, and the tooltip gives "#7 · 8:52 AM"
+  over the tile, grade and outcome. Unlike Progress it includes attempts: in a
+  session they're part of the arc. The labels don't name the discipline, because the
+  log form's Discipline box above already does. Switching the picker shows another discipline's
   climbs, so every climb stays reachable. A discipline not yet climbed shows
   just "No sport climbs yet." The list stays mounted when the last climb is
   removed, so its Undo survives, and its Undo rows follow the same filter.
@@ -427,10 +496,10 @@ pill used as the discipline marker down the left of each history row.
   tabs stretch to fill the tray; on desktop they shrink to content.
 
 ### Named Rules
-**The Coded Action Rule.** The selected discipline states and the log buttons'
-tiles wear the active discipline's tape color (the tiles in their outcome
-marks), so the interface always confirms *which* discipline you're logging in
-the color itself — without the buttons themselves turning into color fields.
+**The Coded Action Rule.** The Discipline box's dot, the grade wheel's center
+band and the log tiles wear the active discipline's tape color (the tiles as
+their outcome marks), so the interface always confirms *which* discipline
+you're logging in the color itself.
 
 ## Do's and Don'ts
 
@@ -439,8 +508,8 @@ the color itself — without the buttons themselves turning into color fields.
   consistently across dots, badges, tape strips, buttons, and chart series.
 - **Do** keep grades and numbers crisp, high-contrast, and tabular — legible in a
   bright gym at arm's length. Chalk texture stays atmosphere; data stays sharp.
-- **Do** keep the log buttons concrete, with a small swatch in the active
-  discipline's outcome mark.
+- **Do** make each log tile its outcome mark in the active discipline's tape,
+  and keep every other control concrete.
 - **Do** encode outcome as solid tape or an empty outline, with the bolt,
   check, or again icon in the middle of an ascent, and always name it in text
   too.

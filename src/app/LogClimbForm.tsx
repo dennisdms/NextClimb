@@ -1,12 +1,12 @@
 "use client";
 
-import { type FormEvent, useEffect, useState, useTransition } from "react";
-import type { Discipline } from "@/domain/discipline";
-import { gradesFor } from "@/domain/grades";
-import { isOutcome, type Outcome, outcomeLabel, STRONGEST_FIRST } from "@/domain/outcome";
+import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
+import { DISCIPLINES, type Discipline, disciplineLabel, isDiscipline } from "@/domain/discipline";
+import { type Grade, gradesFor } from "@/domain/grades";
+import { isOutcome, OUTCOMES, type Outcome, outcomeLabel } from "@/domain/outcome";
 import { logClimb } from "./actions";
-import { DisciplineTapePicker } from "./DisciplineTapePicker";
-import { OutcomeTile } from "./OutcomeIcon";
+import { OutcomeIcon } from "./OutcomeIcon";
+import { GradeWheel } from "./GradeWheel";
 
 /** Format a Date as the local value a <input type="datetime-local"> expects. */
 function toLocalInputValue(date: Date): string {
@@ -17,12 +17,14 @@ function toLocalInputValue(date: Date): string {
   );
 }
 
-/** The log buttons, in reading order: the tops first, then repeat and attempt. */
-
 /**
- * The log form. One button per outcome submits it, so logging a climb is a
- * single tap once the grade is set. Its discipline is controlled by the parent, which also scopes
- * the session stats to it; the form keeps its grade in range when it changes.
+ * The log form, kept compact and unlabelled (each control names itself): a
+ * row of Discipline and When pick boxes, the grade wheel, then a row of four
+ * outcome tiles, each of which logs the climb in one tap. The time is "now"
+ * unless the climber opens the When box to back-date it. The grade is kept after
+ * logging, for a run of climbs at one grade. Its discipline is controlled by
+ * the parent, which also scopes the session stats to it; the form keeps its
+ * grade in range when it changes.
  */
 export function LogClimbForm({
   discipline,
@@ -33,24 +35,46 @@ export function LogClimbForm({
 }) {
   // Discipline drives which grade scale is offered; keep grade in range on change.
   const grades = gradesFor(discipline);
-  const [grade, setGrade] = useState<string>(grades[0]);
+  const [grade, setGrade] = useState<Grade>(grades[0]);
 
   // The timestamp field follows the clock (client-only to avoid hydration skew)
-  // until the climber edits it. Untouched, the climb is logged at the instant of
+  // until the climber opens it to back-date — a tick then would clobber a
+  // half-made entry in the picker. Untouched, the climb is logged at the instant of
   // submitting, to the second — the field only shows minutes, and would
   // otherwise still hold the time of the previous log.
   const [now, setNow] = useState("");
   const [edited, setEdited] = useState(false);
+  // The time input stays hidden behind the When box until asked for.
+  const [whenOpen, setWhenOpen] = useState(false);
   useEffect(() => {
-    if (edited) return;
-    setNow(toLocalInputValue(new Date()));
-    const id = window.setInterval(() => setNow(toLocalInputValue(new Date())), 15_000);
-    return () => window.clearInterval(id);
-  }, [edited]);
+    if (edited || whenOpen) return;
+    // Tick on each minute boundary, so the shown time turns over with the clock.
+    let timer: number;
+    const tick = () => {
+      const date = new Date();
+      setNow(toLocalInputValue(date));
+      timer = window.setTimeout(tick, 60_000 - (date.getSeconds() * 1000 + date.getMilliseconds()));
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, [edited, whenOpen]);
+  // Focus follows the When box: into the input on opening, and back to the
+  // box when its Now button closes it (that button unmounts with the input).
+  const whenInput = useRef<HTMLInputElement>(null);
+  const whenBox = useRef<HTMLButtonElement>(null);
+  const refocusWhenBox = useRef(false);
+  useEffect(() => {
+    if (whenOpen) {
+      whenInput.current?.focus();
+    } else if (refocusWhenBox.current) {
+      refocusWhenBox.current = false;
+      whenBox.current?.focus();
+    }
+  }, [whenOpen]);
 
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  // The outcome being logged, to label its button while the action runs.
+  // The outcome being logged, to label its tile while the action runs.
   const [logging, setLogging] = useState<Outcome | null>(null);
 
   function onDisciplineChange(next: Discipline) {
@@ -64,7 +88,7 @@ export function LogClimbForm({
     // last-used discipline/grade are kept for logging several climbs in a row.
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    // Which outcome button submitted the form.
+    // Which outcome tile submitted the form.
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const outcome = submitter?.getAttribute("value");
     if (!isOutcome(outcome)) return;
@@ -96,6 +120,7 @@ export function LogClimbForm({
       setError(null);
       // Ready the next log at "now", following the clock again.
       setEdited(false);
+      setWhenOpen(false);
       setNow(toLocalInputValue(new Date()));
     });
   }
@@ -103,8 +128,8 @@ export function LogClimbForm({
   return (
     <form
       onSubmit={handleSubmit}
-      // Enter in a field would submit through the first button and log a
-      // flash nobody chose; only a pressed outcome button logs.
+      // Enter in a field would submit through the first tile and log an
+      // attempt nobody chose; only a pressed outcome tile logs.
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
       }}
@@ -112,65 +137,116 @@ export function LogClimbForm({
       data-discipline={discipline}
     >
       <input type="hidden" name="discipline" value={discipline} />
+      <input type="hidden" name="grade" value={grade} />
 
-      <div className="field field-discipline">
-        <span className="field-label" id="discipline-label">
-          Discipline
-        </span>
-        <DisciplineTapePicker
-          value={discipline}
-          onChange={onDisciplineChange}
-          labelledBy="discipline-label"
-        />
+      <div className="log-top">
+        <div className="field">
+          <div className="pick-box">
+            <span className="tape-dot" aria-hidden="true" />
+            <span className="pick-box-value" aria-hidden="true">
+              {disciplineLabel(discipline)}
+            </span>
+            <ChevronDown />
+            <select
+              aria-label="Discipline"
+              value={discipline}
+              onChange={(e) => {
+                if (isDiscipline(e.target.value)) onDisciplineChange(e.target.value);
+              }}
+            >
+              {DISCIPLINES.map((d) => (
+                <option key={d} value={d}>
+                  {disciplineLabel(d)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className={`field log-when${whenOpen ? " log-when--open" : ""}`}>
+          {whenOpen ? (
+            <div className="log-when-row">
+              <input
+                ref={whenInput}
+                id="timestamp"
+                aria-label="When"
+                name="timestamp"
+                type="datetime-local"
+                value={now}
+                onChange={(e) => {
+                  setEdited(true);
+                  setNow(e.target.value);
+                }}
+              />
+              <button
+                type="button"
+                className="when-now"
+                onClick={() => {
+                  refocusWhenBox.current = true;
+                  setEdited(false);
+                  setWhenOpen(false);
+                }}
+              >
+                Now
+              </button>
+            </div>
+          ) : (
+            <button
+              ref={whenBox}
+              type="button"
+              aria-label={`When: now${now ? `, ${clockTime(now)}` : ""}. Change`}
+              className="pick-box"
+              onClick={() => {
+                // Open on the current minute; the clock stops while open.
+                setNow(toLocalInputValue(new Date()));
+                setWhenOpen(true);
+              }}
+            >
+              {/* "Now (8:52 AM)"; just "8:52 AM" on the narrowest phones. */}
+              <span className="pick-box-value">
+                <span className="when-word">Now </span>
+                {now ? (
+                  <span className="when-time">
+                    <span className="when-paren">(</span>
+                    {clockTime(now)}
+                    <span className="when-paren">)</span>
+                  </span>
+                ) : null}
+              </span>
+              <ChevronDown />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="field grade-field">
-        <label className="field-label" htmlFor="grade">
-          Grade
-        </label>
-        <select
-          id="grade"
-          name="grade"
-          value={grade}
-          onChange={(e) => setGrade(e.target.value)}
-        >
-          {grades.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
-      </div>
+      <GradeWheel
+        items={grades}
+        value={grade}
+        onChange={setGrade}
+        render={(g) => <span className="stepper-grade">{g}</span>}
+        label="Grade"
+        upLabel="Harder grade"
+        downLabel="Easier grade"
+      />
 
-      <div className="field">
-        <label className="field-label" htmlFor="timestamp">
-          When
-        </label>
-        <input
-          id="timestamp"
-          name="timestamp"
-          type="datetime-local"
-          value={now}
-          onChange={(e) => {
-            setEdited(true);
-            setNow(e.target.value);
-          }}
-        />
-      </div>
-
-      <div className="outcome-buttons" role="group" aria-label="Log climb as">
-        {STRONGEST_FIRST.map((outcome) => (
+      <div className="log-tiles" role="group" aria-label="Log as">
+        {/* Weakest to strongest, left to right, like the grade wheel. */}
+        {OUTCOMES.map((o) => (
           <button
-            key={outcome}
+            key={o}
             type="submit"
             name="outcome"
-            value={outcome}
-            data-outcome={outcome}
-            className="btn-outcome"
+            value={o}
+            data-outcome={o}
+            className="log-tile"
             disabled={pending}
+            aria-label={outcomeLabel(o)}
+            aria-busy={pending && logging === o}
           >
-            <OutcomeTile outcome={outcome} />
-            {pending && logging === outcome ? "Logging…" : outcomeLabel(outcome)}
+            <OutcomeIcon outcome={o} size={20} />
+            <span className="log-tile-label">
+              {pending && logging === o ? "…" : outcomeLabel(o)}
+            </span>
           </button>
         ))}
       </div>
@@ -181,5 +257,25 @@ export function LogClimbForm({
         </p>
       ) : null}
     </form>
+  );
+}
+
+/** "8:52 AM" — a datetime-local value's time, in the device's clock format. */
+function clockTime(local: string): string {
+  return new Date(local).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function ChevronDown() {
+  return (
+    <svg className="pick-box-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M6 9l6 6 6-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
