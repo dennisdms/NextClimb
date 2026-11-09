@@ -60,11 +60,12 @@ export function GradeWheel<T extends string>({
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
-  /** Width of one slot; every slot is the same width. Unrounded, since the
-   * rem-based slot is fractional at some root font sizes. */
+  /** Width of one slot; every slot is the same width. The computed layout
+   * width: unrounded (the rem-based slot is fractional at some root font
+   * sizes) and, unlike a bounding box, blind to the item's scale transform. */
   const slotWidth = useCallback(() => {
     const first = strip.current?.querySelector<HTMLElement>(".wheel-item");
-    return first?.getBoundingClientRect().width || 1;
+    return (first && Number.parseFloat(getComputedStyle(first).width)) || 1;
   }, []);
 
   /** Scale and fade each value by its distance from the center. */
