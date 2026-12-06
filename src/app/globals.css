@@ -1067,8 +1067,9 @@ input[type="datetime-local"]:hover {
 /* "Start session" — the play to End session's stop: the same construction
    (rounded mark + label), opposite register. It can't be green (teal is
    Sport's tape) or steel (inert chrome), so it wears solid chalk: the one
-   bright neutral of the wall, and what a climber reaches for before starting. */
-.btn-start-session {
+   bright neutral of the wall, and what a climber reaches for before starting.
+   The session summary's Done link wears it too, so it's named for the look. */
+.btn-chalk {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1084,6 +1085,7 @@ input[type="datetime-local"]:hover {
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+  text-decoration: none;
   /* A faint top-light and soft drop, like the raised nav tab: pressable, matte. */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
@@ -1100,13 +1102,13 @@ input[type="datetime-local"]:hover {
   flex: none;
   fill: currentColor;
 }
-.btn-start-session:hover {
+.btn-chalk:hover {
   filter: brightness(1.04);
 }
-.btn-start-session:active {
+.btn-chalk:active {
   transform: translateY(1px);
 }
-.btn-start-session:disabled {
+.btn-chalk:disabled {
   opacity: 0.55;
   cursor: progress;
   filter: none;
@@ -1359,7 +1361,7 @@ html:has(.session-dock) {
   font-variant-numeric: tabular-nums;
 }
 /* The front door, a size up from the shared button. */
-.idle .btn-start-session {
+.idle .btn-chalk {
   min-height: 3.75rem;
   font-size: 1.15rem;
 }
@@ -1435,6 +1437,67 @@ html:has(.session-dock) {
 .idle-month .readout {
   padding: 0;
   gap: 0.35rem;
+}
+
+/* ---- The Log page after ending a session ----
+   The session's totals stand on the wall like the idle page's, the strip's
+   clocks made final and a size up; a card per discipline follows, then Done. */
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0.5rem 0.25rem 0;
+}
+.done-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.done-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.done-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.done-figures .readout {
+  padding: 0;
+  gap: 0.4rem;
+}
+.done-figures .readout dd {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.done-discipline > .session-breakdown-row {
+  padding-top: 0;
+}
+/* The pyramid below carries the outcome key; one per card is enough. */
+.done-timeline .outcome-legend {
+  display: none;
+}
+.done-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding-bottom: 0.5rem;
+}
+.done-details {
+  color: var(--chalk-dim);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.done-details:hover {
+  color: var(--chalk);
 }
 
 /* History: one row per session. */

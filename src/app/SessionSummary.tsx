@@ -9,6 +9,30 @@ import { FloatingTip, useTip } from "./Tip";
 import { useHydrated } from "./useHydrated";
 
 /**
+ * One discipline's share of a session as a tape-coded row: its climbs, their
+ * outcomes, and the top grade (when there was an ascent).
+ */
+export function DisciplineSummaryRow({ summary: d }: { summary: DisciplineSummary }) {
+  return (
+    <span className="session-breakdown-row" data-discipline={d.discipline}>
+      <span className="history-tape" aria-hidden="true" />
+      <span className="history-body">
+        <span className="history-discipline">{disciplineLabel(d.discipline)}</span>
+        <span className="history-when">
+          {climbCount(d.count)} · <OutcomeCounts counts={d.outcomes} />
+        </span>
+      </span>
+      {d.hardest ? (
+        <span className="stats-top">
+          <span className="stats-top-label">Top</span>
+          <span className="history-grade">{d.hardest}</span>
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/**
  * The per-discipline "hardest grade" chips of a session: one grade badge in each
  * climbed discipline's tape color, labelled for screen readers. Hovering a chip
  * opens a tip with that discipline's climbs by outcome.

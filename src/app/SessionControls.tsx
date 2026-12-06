@@ -47,7 +47,7 @@ export function StartSession() {
     <div className="session-start">
       <button
         type="button"
-        className="btn-start-session"
+        className="btn-chalk"
         disabled={pending}
         aria-busy={pending}
         onClick={() => run(startSession)}
@@ -149,8 +149,12 @@ function SessionReadout({ session, climbs }: { session: StoredSession; climbs: S
   );
 }
 
-/** Ends the session in progress, or discards it (after confirmation) if it has no climbs. */
+/**
+ * Ends the session in progress and opens its summary, or discards it (after
+ * confirmation) if it has no climbs.
+ */
 function EndSessionButton({ session, climbs }: { session: StoredSession; climbs: number }) {
+  const router = useRouter();
   const { pending, error, run } = useAction();
   const empty = climbs === 0;
   const verb = empty ? "Discard" : "End";
@@ -165,7 +169,8 @@ function EndSessionButton({ session, climbs }: { session: StoredSession; climbs:
         aria-label={`${verb} session`}
         onClick={() => {
           if (empty && !window.confirm("Discard this session? It has no climbs.")) return;
-          run(() => endSession(session.id));
+          // An ended session opens its summary; a discarded one has none.
+          run(() => endSession(session.id), empty ? undefined : () => router.replace(`/?done=${session.id}`));
         }}
       >
         {/* A "stop" mark: the tape-dot's rounded square, in Warning Red. */}

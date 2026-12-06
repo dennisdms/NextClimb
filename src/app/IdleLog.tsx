@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { disciplineLabel } from "@/domain/discipline";
 import { monthTotals, restDays, type Session, summarizeSession } from "@/domain/session";
 import type { StoredSessionWithClimbs } from "@/repo/sessions";
-import { climbCount, formatDuration, sessionDateFormat } from "./format";
-import { OutcomeCounts } from "./OutcomeIcon";
+import { formatDuration, sessionDateFormat } from "./format";
 import { StartSession } from "./SessionControls";
+import { DisciplineSummaryRow } from "./SessionSummary";
 import { useHydrated } from "./useHydrated";
 
 /** A session reduced to what the month totals need. */
@@ -84,21 +83,7 @@ function LastSession({ session, hydrated }: { session: StoredSessionWithClimbs; 
         </svg>
       </span>
       {disciplines.map((d) => (
-        <span key={d.discipline} className="session-breakdown-row" data-discipline={d.discipline}>
-          <span className="history-tape" aria-hidden="true" />
-          <span className="history-body">
-            <span className="history-discipline">{disciplineLabel(d.discipline)}</span>
-            <span className="history-when">
-              {climbCount(d.count)} · <OutcomeCounts counts={d.outcomes} />
-            </span>
-          </span>
-          {d.hardest ? (
-            <span className="stats-top">
-              <span className="stats-top-label">Top</span>
-              <span className="history-grade">{d.hardest}</span>
-            </span>
-          ) : null}
-        </span>
+        <DisciplineSummaryRow key={d.discipline} summary={d} />
       ))}
     </Link>
   );

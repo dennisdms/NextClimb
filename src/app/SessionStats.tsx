@@ -5,8 +5,7 @@ import { DISCIPLINES, type Discipline, disciplineLabel } from "@/domain/discipli
 import { summarizeSession } from "@/domain/session";
 import type { StoredClimb } from "@/repo/climbs";
 import { DisciplineTapePicker } from "./DisciplineTapePicker";
-import { climbCount } from "./format";
-import { OutcomeCounts } from "./OutcomeIcon";
+import { DisciplineSummaryRow } from "./SessionSummary";
 import { Pyramid } from "./stats/PyramidChart";
 
 /**
@@ -43,21 +42,7 @@ export function SessionStats({
       {picker ? <div className="stats-picker">{picker}</div> : null}
       {stats ? (
         <>
-          <div className="session-breakdown-row">
-            <span className="history-tape" aria-hidden="true" />
-            <span className="history-body">
-              <span className="history-discipline">{label}</span>
-              <span className="history-when">
-                {climbCount(stats.count)} · <OutcomeCounts counts={stats.outcomes} />
-              </span>
-            </span>
-            {stats.hardest ? (
-              <span className="stats-top">
-                <span className="stats-top-label">Top</span>
-                <span className="history-grade">{stats.hardest}</span>
-              </span>
-            ) : null}
-          </div>
+          <DisciplineSummaryRow summary={stats} />
           <h3 className="stats-subtitle">Pyramid</h3>
           <Pyramid climbs={climbs} window="all" discipline={discipline} />
         </>
