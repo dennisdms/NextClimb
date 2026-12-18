@@ -32,3 +32,19 @@ jobs:
           docker push "$REGISTRY/$IMAGE:$TAG"
 
           echo "Pushed $REGISTRY/$IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  # Keep the 5 newest tagged images. Treats each multi-arch image and its
+  # untagged platform/attestation manifests as one, so kept images stay pullable.
+  cleanup:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Delete old images
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: rockclimbing-tracker
+          keep-n-tagged: 5
+          delete-untagged: true
+          validate: true
