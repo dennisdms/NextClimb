@@ -32,7 +32,7 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: migrate
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:migrator
+          image: ghcr.io/dennisdms/rockclimbing-tracker:migrator
           imagePullPolicy: Always
           command: ["pnpm", "db:migrate"]
           env:
@@ -43,7 +43,7 @@ spec:
               mountPath: /data
       containers:
         - name: rockclimbing-tracker
-          image: gitea.tailde7673.ts.net/dschimtzek/rockclimbing-tracker:129a6d0
+          image: ghcr.io/dennisdms/rockclimbing-tracker:129a6d0
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
@@ -67,8 +67,6 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-      imagePullSecrets:
-        - name: gitea-registry
       volumes:
         - name: data
           persistentVolumeClaim:

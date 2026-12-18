@@ -11,20 +11,24 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      # contents: commit the tag bump back to main. packages: push to ghcr.io.
+      contents: write
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Build, push image, and bump deployed tag
         env:
-          REGISTRY: gitea.tailde7673.ts.net
-          IMAGE: dschimtzek/rockclimbing-tracker
+          REGISTRY: ghcr.io
+          IMAGE: dennisdms/rockclimbing-tracker
           DEPLOY_MANIFEST: k8s/deployment.yaml
         run: |
           set -eu
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
 
-          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login "$REGISTRY" -u "${{ gitea.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login "$REGISTRY" -u "${{ github.actor }}" --password-stdin
           docker build -t "$REGISTRY/$IMAGE:$SHORT_SHA" .
           docker push "$REGISTRY/$IMAGE:$SHORT_SHA"
 
@@ -38,9 +42,9 @@ jobs:
           # fixed (see comment above) and must not be bumped to the per-SHA tag.
           sed -i "/:migrator/! s#image: $REGISTRY/$IMAGE:.*#image: $REGISTRY/$IMAGE:$SHORT_SHA#" "$DEPLOY_MANIFEST"
 
-          git config user.name "gitea-actions"
-          git config user.email "actions@noreply.gitea.local"
+          # checkout@v4 left GITHUB_TOKEN as origin's credentials, so this push works.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$DEPLOY_MANIFEST"
           git commit -m "deploy: rockclimbing-tracker@${SHORT_SHA}"
-          git remote set-url origin "https://${{ gitea.actor }}:${{ secrets.GITHUB_TOKEN }}@${REGISTRY}/dschimtzek/NextClimb.git"
           git push origin HEAD:main
