@@ -43,7 +43,7 @@ spec:
               mountPath: /data
       containers:
         - name: rockclimbing-tracker
-          image: ghcr.io/dennisdms/rockclimbing-tracker:129a6d0
+          image: ghcr.io/dennisdms/rockclimbing-tracker:2ca87e1
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
