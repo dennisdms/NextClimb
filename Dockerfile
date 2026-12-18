@@ -59,9 +59,8 @@ ENV NODE_ENV=production \
   # SQLite file lives on a mounted volume so data survives container restarts.
   DATABASE_URL=/data/climbs.db
 
-# The standalone server, its static assets, public files, and the migrations folder.
-# Migrations are applied by the separate `:migrator` init container; the app only
-# checks at startup that they were applied (src/db/client.ts).
+# The standalone server, its static assets, public files, and the migrations folder,
+# which the server applies at startup (src/instrumentation.ts).
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public

@@ -6,7 +6,7 @@ import type { Discipline } from "@/domain/discipline";
 import { gradeOrder, gradesFor } from "@/domain/grades";
 import type { Outcome } from "@/domain/outcome";
 import { replaceAllSessions } from "@/repo/sessions";
-import { assertMigrated, connect, DB_PATH } from "./connect";
+import { connect, DB_PATH, migrateFile } from "./connect";
 import { sessions } from "./schema";
 
 /**
@@ -231,10 +231,9 @@ function generate(): SessionWithClimbs[] {
   return result;
 }
 
+migrateFile(DB_PATH);
 const { db, sqlite } = connect(DB_PATH);
 try {
-  assertMigrated(sqlite, DB_PATH);
-
   const existing = db.select({ n: count() }).from(sessions).get()?.n ?? 0;
   if (existing > 0 && !args.reset) {
     throw new Error(`${DB_PATH} already has ${existing} sessions - pass --reset to replace them.`);

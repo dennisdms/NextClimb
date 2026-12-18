@@ -11,7 +11,6 @@ version). Don't use npm.
 
 ```sh
 pnpm install
-pnpm db:migrate   # creates ./data/climbs.db — required on a fresh checkout
 pnpm db:seed      # optional: ~14 months of fake climbs (--reset to replace)
 pnpm dev          # http://localhost:3000
 ```
@@ -21,15 +20,18 @@ every session and climb; **Import CSV** replaces all data with such a file. Only
 current export format imports: an export from before climb outcomes needs an
 `outcome` column added to its header and rows (e.g. `send` for every row).
 
+The server creates and migrates `./data/climbs.db` at startup, first copying an
+existing database to `climbs.db.pre-<migration>` when a migration is pending.
+
 Other scripts: `pnpm test`, `pnpm typecheck`, `pnpm build`, `pnpm db:generate`
-(new migration from `src/db/schema.ts`).
+(new migration from `src/db/schema.ts`), `pnpm db:migrate` (migrate without
+starting the server).
 
 ## Docker
 
-The image doesn't run migrations, so migrate first and mount the data directory:
+Mount the data directory:
 
 ```sh
-pnpm db:migrate
 make image IMAGE=climbs:dev
 docker run --rm -p 3000:3000 -v "$PWD/data:/data" climbs:dev
 ```

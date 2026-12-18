@@ -17,8 +17,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # The homelab repo deploys these: bump the tags in its rockclimbing-tracker stack.
-      - name: Build and push images
+      # The homelab repo deploys this: bump the tag in its rockclimbing-tracker stack.
+      - name: Build and push the image
         env:
           REGISTRY: ghcr.io
           IMAGE: dennisdms/rockclimbing-tracker
@@ -31,9 +31,4 @@ jobs:
           docker build -t "$REGISTRY/$IMAGE:$TAG" .
           docker push "$REGISTRY/$IMAGE:$TAG"
 
-          # Reuse the build stage (already has tsx + src/db + drizzle/) as the migrate
-          # init container's image, tagged to match the app image it migrates for.
-          docker build --target build -t "$REGISTRY/$IMAGE:migrator-$TAG" .
-          docker push "$REGISTRY/$IMAGE:migrator-$TAG"
-
-          echo "Pushed $REGISTRY/$IMAGE:$TAG and :migrator-$TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "Pushed $REGISTRY/$IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"

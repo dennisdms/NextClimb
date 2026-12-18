@@ -1,11 +1,10 @@
-import { connect, migrate, DB_PATH } from "./connect";
+import { DB_PATH, migrateFile } from "./connect";
 
 /**
- * Standalone migration runner (`npm run db:migrate`) - the explicit deploy step
- * that applies migrations, e.g. a Kubernetes init container before the single app
- * replica starts (ADR-0002). The app itself does not migrate on open.
+ * `pnpm db:migrate`: migrate without starting the server, e.g. before `pnpm db:seed`.
+ * The server does the same at startup (src/instrumentation.ts).
  */
-const { db, sqlite } = connect(DB_PATH);
-migrate(db);
-sqlite.close();
-console.log(`Migrations applied to ${DB_PATH}`);
+const { migrated, backup } = migrateFile(DB_PATH);
+console.log(
+  migrated ? `Migrated ${DB_PATH}${backup ? ` (backup: ${backup})` : ""}` : `${DB_PATH} is already up to date`,
+);
