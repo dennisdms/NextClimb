@@ -7,6 +7,8 @@ on:
     # Avoid retriggering: the deploy step below commits back to main, touching only this.
     paths-ignore:
       - 'k8s/**'
+  # Manual rebuild, e.g. after a cluster rebuild.
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
