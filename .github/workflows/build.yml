@@ -15,7 +15,7 @@ jobs:
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # The homelab repo deploys this: bump the tag in its rockclimbing-tracker stack.
       - name: Build and push the image
